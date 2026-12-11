@@ -1,0 +1,72 @@
+name: Build
+
+# push 自动构建 gateway-console-dist.zip（与运维平台资源识别词对齐：
+# 文件名含 gateway-console → 修复中心可直接识别安装）。
+# Angular 19 产物为 dist/gateway-console/browser/ 双层结构——打包前
+# 拍平 browser 层，保证 zip 顶层即 index.html（与运维平台校验点一致）。
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # 双 lockfile 并存（package-lock + pnpm-lock），本地以 npm 构建——CI 保持一致，
+      # 用 install（非 ci）以容忍 lock 与 package.json 的历史漂移
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build prod
+        run: npm run build:prod
+
+      # 拍平：Angular 17+ 的 outputPath 下还有一层 browser/
+      - name: Pack dist (flatten browser layer)
+        run: |
+          mkdir -p dist-pkg
+          cp -r dist/gateway-console/browser/* dist-pkg/
+          cd dist-pkg && zip -rq ../gateway-console-dist.zip . && cd ..
+
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gateway-console-dist
+          path: gateway-console-dist.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build prod
+        run: npm run build:prod
+
+      - name: Pack dist (flatten browser layer)
+        run: |
+          mkdir -p dist-pkg
+          cp -r dist/gateway-console/browser/* dist-pkg/
+          cd dist-pkg && zip -rq ../gateway-console-dist.zip . && cd ..
+
+      - name: Release dist
+        uses: softprops/action-gh-release@v2
+        with:
+          files: gateway-console-dist.zip
