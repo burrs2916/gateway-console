@@ -1,0 +1,101 @@
+<div class="content-area">
+  <div class="protocol-cards-grid">
+    <p-card *ngFor="let protocol of protocols" class="protocol-card">
+      <ng-template pTemplate="header">
+        <div class="card-header">
+          <div class="protocol-info">
+            <i class="pi pi-link protocol-icon"></i>
+            <h3>{{ protocol.instanceName }}</h3>
+          </div>
+          <span class="status-badge" [ngClass]="getStatusClass(protocol.runtimeState)">
+            {{ getStatusText(protocol.runtimeState) }}
+          </span>
+        </div>
+      </ng-template>
+      <div class="card-content">
+        <div class="info-row">
+          <span class="label">期望状态:</span>
+          <span class="value">{{ getDesiredStateText(protocol.desiredState) }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">运行状态:</span>
+          <span class="value">{{ getStatusText(protocol.runtimeState) }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">连接地址:</span>
+          <span class="value">{{ protocol.host }}:{{ protocol.port }}</span>
+        </div>
+      </div>
+      <ng-template pTemplate="footer">
+        <div class="card-footer">
+          <p-button label="详情" icon="pi pi-info-circle" styleClass="p-button-text" (onClick)="openDetail(protocol)"></p-button>
+          <p-button 
+            [label]="getButtonLabel(protocol.runtimeState)" 
+            [icon]="protocol.runtimeState === 'STOPPED' ? 'pi pi-play' : 'pi pi-power-off'" 
+            [disabled]="!isButtonEnabled(protocol.runtimeState)"
+            (onClick)="handleStartStop(protocol)"
+            [ngClass]="{'p-button-disabled': !isButtonEnabled(protocol.runtimeState)}"
+            styleClass="p-button-text">
+          </p-button>
+          <p-button label="配置" icon="pi pi-cog" styleClass="p-button-text"></p-button>
+          <p-button label="日志" icon="pi pi-file" styleClass="p-button-text"></p-button>
+        </div>
+      </ng-template>
+    </p-card>
+
+    <!-- 错误提示 -->
+    <div *ngIf="error" class="error-state">
+      <i class="pi pi-exclamation-triangle"></i>
+      <p>{{ error }}</p>
+      <p-button label="重试" icon="pi pi-refresh" (onClick)="loadProtocols()"></p-button>
+    </div>
+
+    <!-- 空数据提示 -->
+    <div *ngIf="!loading && !error && protocols.length === 0" class="empty-state">
+      <i class="pi pi-inbox"></i>
+      <p>暂无协议数据</p>
+    </div>
+
+    <!-- 加载状态 -->
+    <div *ngIf="loading" class="loading-state">
+      <i class="pi pi-spinner pi-spin"></i>
+      <p>加载中...</p>
+    </div>
+  </div>
+
+  <!-- 协议详情对话框 -->
+  <p-dialog 
+    [(visible)]="detailVisible" 
+    [modal]="true" 
+    [style]="{width: '70vw', maxWidth: '900px'}" 
+    [draggable]="false" 
+    [resizable]="false"
+    (onHide)="closeDetail()"
+    header="协议详情">
+    <app-protocol-detail [protocol]="selectedProtocol"></app-protocol-detail>
+    <ng-template pTemplate="footer">
+      <p-button label="关闭" icon="pi pi-times" (onClick)="closeDetail()" styleClass="p-button-primary"></p-button>
+    </ng-template>
+  </p-dialog>
+
+  <!-- MQTT未连接提示对话框 -->
+  <p-dialog 
+    [(visible)]="mqttNotConnectedDialogVisible" 
+    [modal]="true" 
+    [style]="{width: '400px'}" 
+    [draggable]="false" 
+    [resizable]="false"
+    header="提示">
+    <div class="flex flex-column align-items-center gap-3 p-4">
+      <i class="pi pi-info-circle text-5xl" style="color: #1e3f66;"></i>
+      <p class="text-lg text-center font-bold">MQTT 连接未启动</p>
+      <p class="text-500 text-center">协议实例需要 MQTT 连接才能正常工作，请先启动 MQTT 连接。</p>
+    </div>
+    <ng-template pTemplate="footer">
+      <div class="flex justify-content-center gap-2">
+        <p-button label="去启动 MQTT" icon="pi pi-refresh" (onClick)="goToMqttPage()" styleClass="p-button-primary"></p-button>
+        <p-button label="关闭" icon="pi pi-times" (onClick)="mqttNotConnectedDialogVisible = false" severity="secondary"></p-button>
+      </div>
+    </ng-template>
+  </p-dialog>
+</div>

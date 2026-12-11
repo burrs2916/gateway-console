@@ -1,0 +1,119 @@
+.profile-container {
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+  min-height: calc(100vh - 120px);
+}
+
+.profile-layout {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-card);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  min-height: 600px;
+}
+
+.profile-header {
+  padding: 20px;
+  border-bottom: 1px solid var(--surface-200);
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-icon {
+  font-size: 24px;
+  color: var(--primary-color);
+}
+
+.tab-menu-container {
+  padding: 0;
+  border-bottom: 1px solid var(--surface-200);
+
+  // PrimeNG TabMenu 样式覆盖 - 确保整个 tab 区域可点击
+  ::ng-deep {
+    .p-tabmenu {
+      .p-tabmenu-nav {
+        display: flex;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        .p-tabmenuitem {
+          flex: 1;
+          display: flex;
+          margin: 0;
+          padding: 0;
+
+          .p-menuitem-link {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px 24px;
+            width: 100%;
+            height: 100%;
+            text-decoration: none;
+            color: var(--text-color-secondary);
+            transition: all 0.2s ease;
+            cursor: pointer;
+
+            &:hover {
+              background-color: var(--surface-hover);
+              color: var(--text-color);
+            }
+
+            .p-menuitem-icon {
+              margin-right: 8px;
+              font-size: 16px;
+            }
+
+            .p-menuitem-text {
+              font-size: 14px;
+              font-weight: 500;
+            }
+          }
+
+          &.p-highlight {
+            .p-menuitem-link {
+              color: var(--primary-color);
+              border-bottom: 2px solid var(--primary-color);
+              background-color: var(--surface-hover);
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+.content {
+  flex: 1;
+  padding: 32px;
+  overflow-y: auto;
+  background: var(--surface-card);
+}
+
+@media (max-width: 768px) {
+  .profile-container {
+    padding: 10px;
+  }
+
+  .profile-header {
+    padding: 16px;
+  }
+
+  .tab-menu-container {
+    padding: 0 16px;
+  }
+
+  .content {
+    padding: 20px;
+  }
+}

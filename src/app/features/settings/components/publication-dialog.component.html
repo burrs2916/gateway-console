@@ -1,0 +1,98 @@
+<p-dialog 
+  [(visible)]="visible" 
+  [modal]="true"
+  [style]="{ width: '500px' }"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="true"
+  (visibleChange)="visibleChange.emit($event)">
+  
+  <ng-template #header>
+    <div class="flex align-items-center gap-2">
+      <i class="pi pi-send text-xl" style="color: var(--primary-color);"></i>
+      <span class="font-semibold text-lg">{{ dialogTitle }}</span>
+    </div>
+  </ng-template>
+
+  <form [formGroup]="publicationForm" class="flex flex-column gap-4">
+    <p-floatlabel class="w-full">
+      <input 
+        id="topic" 
+        type="text" 
+        pInputText 
+        formControlName="topic"
+        class="w-full"
+        autocomplete="off" />
+      <label for="topic">主题 <span style="color: var(--primary-color);">*</span></label>
+    </p-floatlabel>
+    <small style="color: var(--primary-color);" class="-mt-3">支持通配符，如 device/{{'{'}}device_id{{'}'}}/status</small>
+
+    <div class="flex gap-3">
+      <p-floatlabel class="flex-1">
+        <p-select 
+          id="qos" 
+          formControlName="qos"
+          [options]="qosOptions"
+          optionLabel="label"
+          optionValue="value"
+          class="w-full">
+        </p-select>
+        <label for="qos">QoS级别 <span style="color: var(--primary-color);">*</span></label>
+      </p-floatlabel>
+
+      <p-floatlabel class="flex-1">
+        <p-select 
+          id="publisherType" 
+          formControlName="publisherType"
+          [options]="publisherTypeOptions"
+          optionLabel="label"
+          optionValue="value"
+          class="w-full">
+        </p-select>
+        <label for="publisherType">发布器类型 <span style="color: var(--primary-color);">*</span></label>
+      </p-floatlabel>
+    </div>
+
+    <p-floatlabel class="w-full">
+      <textarea 
+        id="publisherConfig" 
+        formControlName="publisherConfig"
+        pTextarea
+        rows="4"
+        class="w-full"
+        style="resize: none;">
+      </textarea>
+      <label for="publisherConfig">发布器配置 (JSON)</label>
+    </p-floatlabel>
+
+    <div class="flex gap-4 pt-2">
+      <div class="flex align-items-center gap-2 flex-1">
+        <p-toggleswitch formControlName="retained" />
+        <label>保留消息</label>
+      </div>
+      <div class="flex align-items-center gap-2 flex-1">
+        <p-toggleswitch formControlName="enabled" />
+        <label>启用状态</label>
+      </div>
+    </div>
+  </form>
+
+  <ng-template #footer>
+    <div class="flex justify-content-end gap-2">
+      <p-button 
+        label="取消" 
+        icon="pi pi-times" 
+        severity="secondary" 
+        [outlined]="true"
+        (click)="onCancel()">
+      </p-button>
+      <p-button 
+        label="保存" 
+        icon="pi pi-check"
+        severity="primary"
+        (click)="onSave()"
+        [disabled]="publicationForm.invalid">
+      </p-button>
+    </div>
+  </ng-template>
+</p-dialog>

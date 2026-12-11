@@ -1,0 +1,108 @@
+<div class="login-container">
+  <!-- 帘幕式奶白色Header -->
+  <div class="curtain-header">
+    <div class="header-content">
+      <img src="logo.png" alt="公司Logo" class="header-logo" />
+      <div class="header-title">
+        <h1>鼎飞益矿井喷雾降尘智能管控系统</h1>
+        <p class="header-subtitle">鼎飞益矿井喷雾降尘智能管控系统</p>
+      </div>
+    </div>
+  </div>
+  
+  <div class="login-box">
+    <!-- 登录窗口Header -->
+    <div class="login-box-header">
+      <div class="login-box-logo">
+        <i class="pi pi-server"></i>
+      </div>
+      <div class="login-box-title">
+        <h2>欢迎登录</h2>
+        <p class="login-box-subtitle">鼎飞益矿井喷雾降尘智能管控系统</p>
+      </div>
+    </div>
+    
+    <p class="subtitle">请输入您的登录信息</p>
+    
+    <!-- 全局错误提示框 -->
+    <div class="global-error-box" *ngIf="loginError || tenantError">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>{{ loginError || tenantError }}</span>
+    </div>
+    
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <!-- 租户名称输入框 -->
+      <div class="form-group">
+        <label for="tenantName">租户名称</label>
+        <input
+          type="text"
+          id="tenantName"
+          formControlName="tenantName"
+          placeholder="请输入租户名称"
+          autocomplete="off"
+        />
+        <small class="error-message" *ngIf="loginForm.get('tenantName')?.invalid && loginForm.get('tenantName')?.touched">
+          租户名称不能为空
+        </small>
+      </div>
+
+      <!-- 用户名输入框 -->
+      <div class="form-group">
+        <label for="username">用户名称</label>
+        <input
+          type="text"
+          id="username"
+          formControlName="username"
+          placeholder="请输入用户名"
+          autocomplete="off"
+        />
+        <small class="error-message" *ngIf="loginForm.get('username')?.invalid && loginForm.get('username')?.touched">
+          用户名称不能为空
+        </small>
+      </div>
+
+      <!-- 密码输入框 -->
+      <div class="form-group">
+        <label for="password">登录密码</label>
+        <div class="password-input-wrapper">
+          <input
+            [type]="passwordVisible ? 'text' : 'password'"
+            id="password"
+            formControlName="password"
+            placeholder="请输入密码"
+            autocomplete="off"
+          />
+          <span class="password-toggle-icon" (click)="togglePasswordVisibility()">
+            <svg *ngIf="!passwordVisible" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+            <svg *ngIf="passwordVisible" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </span>
+        </div>
+        <small class="error-message" *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+          登录密码不能为空
+        </small>
+      </div>
+
+      <!-- 登录按钮 -->
+      <button 
+        type="submit" 
+        class="login-button"
+        [disabled]="loginForm.invalid || isSubmitting"
+      >
+        <span *ngIf="!isSubmitting">登 录</span>
+        <span *ngIf="isSubmitting">登录中...</span>
+      </button>
+    </form>
+    
+    <p class="footer-text">© 2025 物联网网关控制台</p>
+  </div>
+</div>

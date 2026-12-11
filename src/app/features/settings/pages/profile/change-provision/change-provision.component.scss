@@ -1,0 +1,182 @@
+.change-provision-container {
+  padding: 20px 0;
+}
+
+.form-card {
+  background: var(--surface-card);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  padding: 32px;
+  max-width: 500px;
+  margin: 0 auto;
+  
+  h2 {
+    margin: 0 0 1.5rem 0;
+    color: var(--text-color);
+    font-size: 1.5rem;
+    font-weight: 600;
+    text-align: center;
+  }
+}
+
+.form-message {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  
+  &.success {
+    background: #f0fdf4;
+    border: 1px solid #10b981;
+    color: #065f46;
+    
+    .message-icon {
+      color: #10b981;
+    }
+  }
+  
+  &.error {
+    background: #fef2f2;
+    border: 1px solid #ef4444;
+    color: #991b1b;
+    
+    .message-icon {
+      color: #ef4444;
+    }
+  }
+  
+  .message-icon {
+    flex-shrink: 0;
+  }
+  
+  .message-text {
+    flex: 1;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+}
+
+.form-group {
+  margin-bottom: 1.25rem;
+  
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--text-color);
+    font-weight: 500;
+    font-size: 0.9rem;
+  }
+  
+  .password-input-wrapper {
+    position: relative;
+    
+    input {
+      width: 100%;
+      padding: 0.75rem 2.5rem 0.75rem 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      box-sizing: border-box;
+      transition: border-color 0.2s;
+      background: var(--surface-card);
+      
+      &:focus {
+        outline: none;
+        border-color: var(--primary-color);
+      }
+      
+      &::placeholder {
+        color: var(--text-secondary-color);
+      }
+      
+      &.ng-invalid.ng-touched {
+        border-color: #ef4444;
+      }
+    }
+    
+    .password-toggle-icon {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: var(--text-secondary-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+      &:hover {
+        color: var(--primary-color);
+      }
+    }
+  }
+  
+  .error-message {
+    display: block;
+    color: #ef4444;
+    font-size: 0.8rem;
+    margin-top: 0.25rem;
+  }
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  
+  button {
+    flex: 1;
+    padding: 0.75rem;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    
+    &.reset-button {
+      background: var(--surface-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      
+      &:hover:not(:disabled) {
+        background: var(--surface-hover);
+      }
+      
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+    
+    &.submit-button {
+      background: var(--primary-color);
+      color: white;
+      
+      &:hover:not(:disabled) {
+        background: var(--primary-hover-color);
+      }
+      
+      &:disabled {
+        background: var(--text-secondary-color);
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .form-card {
+    padding: 1.5rem;
+  }
+  
+  .form-actions {
+    flex-direction: column;
+    
+    button {
+      width: 100%;
+    }
+  }
+}

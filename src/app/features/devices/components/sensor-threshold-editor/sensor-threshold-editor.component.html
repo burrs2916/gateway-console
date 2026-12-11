@@ -1,0 +1,149 @@
+<div class="threshold-editor" *ngIf="device">
+  <div class="editor-header">
+    <h3>
+      <i class="pi pi-sliders-v"></i>
+      传感器阈值设置
+      <p-tag *ngIf="device.online" severity="success" value="在线"></p-tag>
+      <p-tag *ngIf="!device.online" severity="danger" value="离线"></p-tag>
+    </h3>
+    <div class="device-meta">
+      <span>设备：<b>{{ device.device_id }}</b></span>
+      <span>类型：<b>{{ device.device_type }}</b></span>
+      <span>Product：<b>{{ device.product_code }}</b></span>
+    </div>
+  </div>
+
+  <div class="form-grid">
+    <div class="form-item">
+      <label>量程下界 (minRange)</label>
+      <p-inputNumber
+        [(ngModel)]="minRange"
+        mode="decimal"
+        [minFractionDigits]="1"
+        [maxFractionDigits]="4"
+        placeholder="例如 0.0"
+        [disabled]="saving"
+        [showButtons]="true">
+      </p-inputNumber>
+    </div>
+
+    <div class="form-item">
+      <label>量程上界 (maxRange)</label>
+      <p-inputNumber
+        [(ngModel)]="maxRange"
+        mode="decimal"
+        [minFractionDigits]="1"
+        [maxFractionDigits]="4"
+        placeholder="例如 100.0"
+        [disabled]="saving"
+        [showButtons]="true">
+      </p-inputNumber>
+    </div>
+
+    <div class="form-item">
+      <label>报警下界 (alarmLow)</label>
+      <p-inputNumber
+        [(ngModel)]="alarmLow"
+        mode="decimal"
+        [minFractionDigits]="1"
+        [maxFractionDigits]="4"
+        placeholder="例如 5.0"
+        [disabled]="saving"
+        [showButtons]="true">
+      </p-inputNumber>
+    </div>
+
+    <div class="form-item">
+      <label>报警上界 (alarmHigh)</label>
+      <p-inputNumber
+        [(ngModel)]="alarmHigh"
+        mode="decimal"
+        [minFractionDigits]="1"
+        [maxFractionDigits]="4"
+        placeholder="例如 95.0"
+        [disabled]="saving"
+        [showButtons]="true">
+      </p-inputNumber>
+    </div>
+
+    <div class="form-item">
+      <label>校零 (calibrationZero)</label>
+      <p-inputNumber
+        [(ngModel)]="calibrationZero"
+        mode="decimal"
+        [minFractionDigits]="1"
+        [maxFractionDigits]="4"
+        placeholder="例如 0.0"
+        [disabled]="saving"
+        [showButtons]="true">
+      </p-inputNumber>
+    </div>
+
+    <div class="form-item">
+      <label>别名 (sensor_alias)</label>
+      <input
+        type="text"
+        pInputText
+        [(ngModel)]="sensorAlias"
+        [disabled]="saving"
+        placeholder="传感器别名，最长 65535 字节"
+        maxlength="64" />
+    </div>
+
+    <div class="form-item">
+      <label>类型 (sensor_type)</label>
+      <p-inputNumber
+        [(ngModel)]="sensorType"
+        [disabled]="saving"
+        [showButtons]="true"
+        [min]="0" [max]="255">
+      </p-inputNumber>
+    </div>
+
+    <div class="form-item">
+      <label>设备内 ID (sensor_id)</label>
+      <p-inputNumber
+        [(ngModel)]="sensorId"
+        [disabled]="saving"
+        [showButtons]="true"
+        [min]="0" [max]="255">
+      </p-inputNumber>
+    </div>
+  </div>
+
+  <div class="editor-actions">
+    <button
+      pButton
+      type="button"
+      icon="pi pi-cloud-download"
+      label="拉取设备端 (0x060e)"
+      class="p-button-text"
+      [loading]="fetching"
+      [disabled]="!device.online || saving"
+      (click)="fetchSettings()">
+    </button>
+    <button
+      pButton
+      type="button"
+      icon="pi pi-refresh"
+      label="重置"
+      class="p-button-text"
+      [disabled]="saving || fetching"
+      (click)="reset()">
+    </button>
+    <button
+      pButton
+      type="button"
+      icon="pi pi-save"
+      label="保存并下发 (0x060f)"
+      [loading]="saving"
+      [disabled]="!device.online || saving"
+      (click)="save()">
+    </button>
+  </div>
+
+  <div class="hint" *ngIf="!device.online">
+    <i class="pi pi-info-circle"></i>
+    设备离线，配置无法下发到设备端。阈值会在设备重新上线后随业务数据流回填。
+  </div>
+</div>

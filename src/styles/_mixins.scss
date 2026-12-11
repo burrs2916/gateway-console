@@ -1,0 +1,426 @@
+/* ============================================
+   SCSS 混合器 (Mixins)
+   ============================================ */
+
+/* ============================================
+   响应式断点混合器
+   ============================================ */
+
+@mixin respond-to($breakpoint) {
+  @if $breakpoint == xs {
+    @media (max-width: 575.98px) {
+      @content;
+    }
+  } @else if $breakpoint == sm {
+    @media (min-width: 576px) {
+      @content;
+    }
+  } @else if $breakpoint == md {
+    @media (min-width: 768px) {
+      @content;
+    }
+  } @else if $breakpoint == lg {
+    @media (min-width: 992px) {
+      @content;
+    }
+  } @else if $breakpoint == xl {
+    @media (min-width: 1200px) {
+      @content;
+    }
+  } @else if $breakpoint == 2xl {
+    @media (min-width: 1400px) {
+      @content;
+    }
+  }
+}
+
+@mixin respond-below($breakpoint) {
+  @if $breakpoint == sm {
+    @media (max-width: 575.98px) {
+      @content;
+    }
+  } @else if $breakpoint == md {
+    @media (max-width: 767.98px) {
+      @content;
+    }
+  } @else if $breakpoint == lg {
+    @media (max-width: 991.98px) {
+      @content;
+    }
+  } @else if $breakpoint == xl {
+    @media (max-width: 1199.98px) {
+      @content;
+    }
+  } @else if $breakpoint == 2xl {
+    @media (max-width: 1399.98px) {
+      @content;
+    }
+  }
+}
+
+/* ============================================
+   Flexbox 布局混合器
+   ============================================ */
+
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin flex-start {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+@mixin flex-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+@mixin flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+@mixin flex-column-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ============================================
+   文本截断混合器
+   ============================================ */
+
+@mixin text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin text-truncate-lines($lines: 2) {
+  display: -webkit-box;
+  -webkit-line-clamp: $lines;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ============================================
+   清除浮动混合器
+   ============================================ */
+
+@mixin clearfix {
+  &::after {
+    content: '';
+    display: table;
+    clear: both;
+  }
+}
+
+/* ============================================
+   阴影混合器
+   ============================================ */
+
+@mixin box-shadow($level: 1) {
+  @if $level == 1 {
+    box-shadow: var(--shadow-1);
+  } @else if $level == 2 {
+    box-shadow: var(--shadow-2);
+  } @else if $level == 3 {
+    box-shadow: var(--shadow-3);
+  } @else if $level == 4 {
+    box-shadow: var(--shadow-4);
+  } @else if $level == 5 {
+    box-shadow: var(--shadow-5);
+  }
+}
+
+/* ============================================
+   圆角混合器
+   ============================================ */
+
+@mixin border-radius($size: base, $position: null) {
+  @if $position == null {
+    @if $size == sm {
+      border-radius: var(--border-radius-sm);
+    } @else if $size == base {
+      border-radius: var(--border-radius-base);
+    } @else if $size == md {
+      border-radius: var(--border-radius-md);
+    } @else if $size == lg {
+      border-radius: var(--border-radius-lg);
+    } @else if $size == xl {
+      border-radius: var(--border-radius-xl);
+    } @else if $size == full {
+      border-radius: var(--border-radius-full);
+    }
+  } @else if $position == top {
+    @if $size == sm {
+      border-top-left-radius: var(--border-radius-sm);
+      border-top-right-radius: var(--border-radius-sm);
+    } @else if $size == base {
+      border-top-left-radius: var(--border-radius-base);
+      border-top-right-radius: var(--border-radius-base);
+    } @else if $size == md {
+      border-top-left-radius: var(--border-radius-md);
+      border-top-right-radius: var(--border-radius-md);
+    } @else if $size == lg {
+      border-top-left-radius: var(--border-radius-lg);
+      border-top-right-radius: var(--border-radius-lg);
+    } @else if $size == xl {
+      border-top-left-radius: var(--border-radius-xl);
+      border-top-right-radius: var(--border-radius-xl);
+    } @else if $size == full {
+      border-top-left-radius: var(--border-radius-full);
+      border-top-right-radius: var(--border-radius-full);
+    }
+  } @else if $position == bottom {
+    @if $size == sm {
+      border-bottom-left-radius: var(--border-radius-sm);
+      border-bottom-right-radius: var(--border-radius-sm);
+    } @else if $size == base {
+      border-bottom-left-radius: var(--border-radius-base);
+      border-bottom-right-radius: var(--border-radius-base);
+    } @else if $size == md {
+      border-bottom-left-radius: var(--border-radius-md);
+      border-bottom-right-radius: var(--border-radius-md);
+    } @else if $size == lg {
+      border-bottom-left-radius: var(--border-radius-lg);
+      border-bottom-right-radius: var(--border-radius-lg);
+    } @else if $size == xl {
+      border-bottom-left-radius: var(--border-radius-xl);
+      border-bottom-right-radius: var(--border-radius-xl);
+    } @else if $size == full {
+      border-bottom-left-radius: var(--border-radius-full);
+      border-bottom-right-radius: var(--border-radius-full);
+    }
+  } @else if $position == left {
+    @if $size == sm {
+      border-top-left-radius: var(--border-radius-sm);
+      border-bottom-left-radius: var(--border-radius-sm);
+    } @else if $size == base {
+      border-top-left-radius: var(--border-radius-base);
+      border-bottom-left-radius: var(--border-radius-base);
+    } @else if $size == md {
+      border-top-left-radius: var(--border-radius-md);
+      border-bottom-left-radius: var(--border-radius-md);
+    } @else if $size == lg {
+      border-top-left-radius: var(--border-radius-lg);
+      border-bottom-left-radius: var(--border-radius-lg);
+    } @else if $size == xl {
+      border-top-left-radius: var(--border-radius-xl);
+      border-bottom-left-radius: var(--border-radius-xl);
+    } @else if $size == full {
+      border-top-left-radius: var(--border-radius-full);
+      border-bottom-left-radius: var(--border-radius-full);
+    }
+  } @else if $position == right {
+    @if $size == sm {
+      border-top-right-radius: var(--border-radius-sm);
+      border-bottom-right-radius: var(--border-radius-sm);
+    } @else if $size == base {
+      border-top-right-radius: var(--border-radius-base);
+      border-bottom-right-radius: var(--border-radius-base);
+    } @else if $size == md {
+      border-top-right-radius: var(--border-radius-md);
+      border-bottom-right-radius: var(--border-radius-md);
+    } @else if $size == lg {
+      border-top-right-radius: var(--border-radius-lg);
+      border-bottom-right-radius: var(--border-radius-lg);
+    } @else if $size == xl {
+      border-top-right-radius: var(--border-radius-xl);
+      border-bottom-right-radius: var(--border-radius-xl);
+    } @else if $size == full {
+      border-top-right-radius: var(--border-radius-full);
+      border-bottom-right-radius: var(--border-radius-full);
+    }
+  }
+}
+
+/* ============================================
+   过渡动画混合器
+   ============================================ */
+
+@mixin transition($property: all, $duration: var(--transition-duration-base), $timing: var(--transition-timing-ease)) {
+  transition: $property $duration $timing;
+}
+
+@mixin transition-transform($duration: var(--transition-duration-base)) {
+  transition: transform $duration var(--transition-timing-ease);
+}
+
+@mixin transition-opacity($duration: var(--transition-duration-base)) {
+  transition: opacity $duration var(--transition-timing-ease);
+}
+
+/* ============================================
+   按钮混合器
+   ============================================ */
+
+@mixin button-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.5;
+  border: 1px solid transparent;
+  cursor: pointer;
+  @include border-radius(base);
+  @include transition(all);
+  user-select: none;
+  white-space: nowrap;
+}
+
+@mixin button-variant($color, $background, $border) {
+  color: $color;
+  background-color: $background;
+  border-color: $border;
+
+  &:hover {
+    color: $color;
+    background-color: darken($background, 7.5%);
+    border-color: darken($border, 10%);
+  }
+
+  &:active {
+    color: $color;
+    background-color: darken($background, 10%);
+    border-color: darken($border, 12.5%);
+  }
+
+  &:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+}
+
+/* ============================================
+   卡片混合器
+   ============================================ */
+
+@mixin card-base {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-color);
+  @include border-radius(lg);
+  @include box-shadow(1);
+  overflow: hidden;
+}
+
+/* ============================================
+   输入框混合器
+   ============================================ */
+
+@mixin input-base {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+  color: var(--text-color);
+  background-color: var(--surface-section);
+  border: 1px solid var(--border-color);
+  @include border-radius(base);
+  @include transition(border-color);
+
+  &:focus {
+    border-color: var(--primary-color);
+    outline: 0;
+  }
+
+  &:disabled {
+    background-color: var(--surface-hover);
+    opacity: 1;
+  }
+}
+
+/* ============================================
+   滚动条混合器
+   ============================================ */
+
+@mixin custom-scrollbar($width: 8px, $track-bg: #f1f1f1, $thumb-bg: #c1c1c1, $thumb-hover-bg: #a8a8a8) {
+  &::-webkit-scrollbar {
+    width: $width;
+    height: $width;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: $track-bg;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: $thumb-bg;
+    @include border-radius(base);
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: $thumb-hover-bg;
+  }
+}
+
+/* ============================================
+   绝对定位混合器
+   ============================================ */
+
+@mixin absolute-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+@mixin absolute-full {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+/* ============================================
+   动画混合器
+   ============================================ */
+
+@mixin keyframes($name) {
+  @keyframes #{$name} {
+    @content;
+  }
+}
+
+@mixin animation($name, $duration: 1s, $timing: ease, $delay: 0s, $iteration: 1, $direction: normal, $fill-mode: none) {
+  animation: $name $duration $timing $delay $iteration $direction $fill-mode;
+}
+
+/* ============================================
+   玻璃态效果混合器
+   ============================================ */
+
+@mixin glass-effect($opacity: 0.8, $blur: 10px) {
+  background-color: rgba(255, 255, 255, $opacity);
+  backdrop-filter: blur($blur);
+  -webkit-backdrop-filter: blur($blur);
+}
+
+/* ============================================
+   渐变混合器
+   ============================================ */
+
+@mixin gradient($start-color, $end-color, $direction: to right) {
+  background: linear-gradient($direction, $start-color, $end-color);
+}
+
+@mixin gradient-radial($start-color, $end-color) {
+  background: radial-gradient(circle, $start-color, $end-color);
+}

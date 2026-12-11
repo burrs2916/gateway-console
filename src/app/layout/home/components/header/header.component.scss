@@ -1,0 +1,626 @@
+.app-header {
+  width: 100%;
+  height: 3.75rem;
+  background-color: #fff;
+  box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.1);
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+}
+
+.header-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 20rem;
+  margin: 0 auto;
+  gap: 4rem;
+}
+
+/* Logo区域 */
+.logo-section {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+.logo {
+  height: 2.5rem;
+  width: auto;
+  margin-right: 1.25rem;
+}
+
+/* 手风琴按钮 */
+.accordion-btn {
+  background: none;
+  border: none;
+  font-size: 1.125rem;
+  color: #666;
+  cursor: pointer;
+  padding: 0.375rem;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+  height: 2rem;
+  width: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.0625rem;
+  
+  &:hover {
+    background-color: #f5f5f5;
+    color: #333;
+  }
+  
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+/* 中间页面标题区域 */
+.page-title-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  padding: 0.5rem 1.25rem;
+  background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+  border-radius: 1.25rem;
+  box-shadow: 0 0.1875rem 0.625rem rgba(168, 237, 234, 0.4);
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+  margin: 0 auto;
+
+  i {
+    font-size: 1rem;
+    color: #444;
+    font-weight: 600;
+  }
+
+  .page-title-text {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #444;
+    letter-spacing: 0.03125rem;
+  }
+
+  &:hover {
+    background: linear-gradient(135deg, #b8f3ee 0%, #ffe6f0 100%);
+    box-shadow: 0 0.3125rem 0.9375rem rgba(168, 237, 234, 0.5);
+    transform: translateY(-0.0625rem);
+  }
+}
+
+/* 用户区域 */
+.user-section {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-shrink: 0;
+}
+
+/* 系统设置按钮容器 */
+.settings-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.settings-btn {
+  background: none;
+  border: none;
+  font-size: 1.125rem;
+  color: #666;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+.settings-btn:hover {
+  background-color: #f5f5f5;
+  color: #333;
+}
+
+.settings-btn:hover + .settings-tooltip {
+  opacity: 1;
+  transform: translateY(-0.3125rem);
+}
+
+.settings-tooltip {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(0.3125rem);
+  background-color: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  opacity: 0;
+  transition: all 0.3s ease;
+  pointer-events: none;
+  margin-top: 0.3125rem;
+  z-index: 1002;
+}
+
+.settings-tooltip::after {
+  content: '';
+  position: absolute;
+  top: -0.3125rem;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 0 0.3125rem 0.3125rem 0.3125rem;
+  border-style: solid;
+  border-color: transparent transparent rgba(0, 0, 0, 0.8) transparent;
+}
+
+/* 用户信息容器 */
+.user-info-container {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  position: relative;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.5rem;
+  transition: background-color 0.2s ease;
+  
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+  }
+}
+
+/* 用户名显示 */
+.user-name-display {
+  margin-left: 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #555;
+  white-space: nowrap;
+  max-width: 7.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 响应式调整 */
+@media (max-width: 48rem) {
+  .user-name-display {
+    max-width: 5rem;
+    font-size: 0.8125rem;
+  }
+}
+
+@media (max-width: 30rem) {
+  .user-name-display {
+    display: none;
+  }
+}
+
+/* 用户头像和下拉菜单 */
+.user-dropdown {
+  position: relative;
+}
+
+/* 自定义头像组件样式 */
+.user-avatar-custom {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background-color: #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  position: relative;
+  
+  /* 头像加载失败时的默认背景 */
+  &.avatar-error {
+    background-color: #e3f2fd;
+    background-image: linear-gradient(45deg, #bbdefb 25%, transparent 25%),
+                      linear-gradient(-45deg, #bbdefb 25%, transparent 25%),
+                      linear-gradient(45deg, transparent 75%, #bbdefb 75%),
+                      linear-gradient(-45deg, transparent 75%, #bbdefb 75%);
+    background-size: 0.5rem 0.5rem;
+    background-position: 0 0, 0 0.25rem, 0.25rem -0.25rem, -0.25rem 0;
+  }
+  
+  /* 默认头像图标样式 */
+  .avatar-content {
+    z-index: 1;
+    position: relative;
+  }
+  
+  /* 头像图片样式 - 应该在默认图标上面 */
+  .avatar-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 2;
+  }
+}
+
+.user-avatar-custom:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.2);
+}
+
+.avatar-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.avatar-content i {
+  font-size: 1.125rem;
+  color: #666;
+  transition: opacity 0.3s ease;
+}
+
+/* 当有头像图片时，淡化默认图标 */
+.avatar-img:not([style*="display: none"]) + .avatar-content i {
+  opacity: 0.3;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 下拉菜单 */
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 0.75rem);
+  right: 50%;
+  transform: translateX(50%) translateY(-0.625rem);
+  width: 14rem;
+  background-color: #fff;
+  border-radius: 1rem;
+  box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.15);
+  z-index: 1001;
+  overflow: hidden;
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 0.0625rem solid rgba(0, 0, 0, 0.08);
+  padding: 0.5rem 0;
+}
+
+.user-dropdown.open .dropdown-menu {
+  opacity: 1;
+  transform: translateX(50%) translateY(0);
+}
+
+/* 响应式调整 */
+@media (max-width: 48rem) {
+  .dropdown-menu {
+    right: 0;
+    transform: translateX(0) translateY(-0.625rem);
+    width: 12.5rem;
+  }
+  
+  .user-dropdown.open .dropdown-menu {
+    transform: translateX(0) translateY(0);
+  }
+}
+
+@media (max-width: 30rem) {
+  .dropdown-menu {
+    right: -1.25rem;
+    width: 11.25rem;
+  }
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+  margin: 0.125rem 0.5rem;
+  border-radius: 0.625rem;
+  border-left: 0.1875rem solid transparent;
+}
+
+.dropdown-item:hover {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  transform: translateX(0.125rem);
+  box-shadow: 0 0.125rem 0.375rem rgba(0, 0, 0, 0.08);
+}
+
+.dropdown-item:active {
+  transform: translateX(0.0625rem) scale(0.98);
+}
+
+/* 图标容器 */
+.dropdown-item i {
+  width: 2rem;
+  height: 2rem;
+  margin-right: 0.75rem;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.25s ease;
+  flex-shrink: 0;
+}
+
+/* 个人中心图标 - 蓝色主题 */
+.dropdown-item:nth-child(1) i {
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  color: #1976d2;
+}
+
+.dropdown-item:nth-child(1):hover i {
+  background: linear-gradient(135deg, #bbdefb 0%, #90caf9 100%);
+  transform: scale(1.1);
+}
+
+/* 项目文档图标 - 紫色主题 */
+.dropdown-item:nth-child(2) i {
+  background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
+  color: #7b1fa2;
+}
+
+.dropdown-item:nth-child(2):hover i {
+  background: linear-gradient(135deg, #e1bee7 0%, #ce93d8 100%);
+  transform: scale(1.1);
+}
+
+/* 退出系统图标 - 红色主题 */
+.dropdown-item:nth-child(3) i {
+  background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+  color: #d32f2f;
+}
+
+.dropdown-item:nth-child(3):hover i {
+  background: linear-gradient(135deg, #ffcdd2 0%, #ef9a9a 100%);
+  transform: scale(1.1);
+}
+
+/* hover时显示左侧边框 */
+.dropdown-item:nth-child(1):hover {
+  border-left-color: #1976d2;
+}
+
+.dropdown-item:nth-child(2):hover {
+  border-left-color: #7b1fa2;
+}
+
+.dropdown-item:nth-child(3):hover {
+  border-left-color: #d32f2f;
+}
+
+.dropdown-item span {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #424242;
+  transition: color 0.25s ease;
+}
+
+.dropdown-item:hover span {
+  color: #212121;
+}
+
+/* 退出系统特殊样式 */
+.dropdown-item.logout {
+  margin-top: 0.5rem;
+  padding-top: 0.875rem;
+  padding-bottom: 0.875rem;
+  border-top: 0.0625rem solid rgba(0, 0, 0, 0.08);
+}
+
+.dropdown-item.logout:hover {
+  background: linear-gradient(135deg, #fff5f5 0%, #ffe0e0 100%);
+}
+
+.dropdown-item.logout span {
+  color: #d32f2f;
+  font-weight: 600;
+}
+
+/* 下拉菜单顶部箭头 */
+.dropdown-menu::before {
+  content: '';
+  position: absolute;
+  top: -0.625rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 0.625rem solid transparent;
+  border-right: 0.625rem solid transparent;
+  border-bottom: 0.625rem solid #fff;
+  z-index: 1002;
+  filter: drop-shadow(0 -0.125rem 0.25rem rgba(0, 0, 0, 0.08));
+}
+
+/* 响应式调整箭头位置 */
+@media (max-width: 48rem) {
+  .dropdown-menu::before {
+    left: 2.125rem;
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 30rem) {
+  .dropdown-menu::before {
+    left: 2.75rem;
+  }
+}
+
+/* 🔥 退出确认对话框样式优化 */
+.logout-dialog-content {
+  padding: 24px 0;
+}
+
+.logout-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border-radius: 12px;
+  border: 1px solid #fcd34d;
+  
+  i {
+    font-size: 20px;
+    color: #d97706;
+    flex-shrink: 0;
+  }
+  
+  span {
+    font-size: 14px;
+    color: #92400e;
+    line-height: 1.5;
+    font-weight: 500;
+  }
+}
+
+/* 🔥 对话框头部样式 */
+.dialog-header-custom {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0;
+}
+
+.dialog-icon-wrapper {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
+  
+  i {
+    font-size: 24px;
+    color: #dc2626;
+  }
+}
+
+.dialog-header-text {
+  flex: 1;
+  
+  h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f2937;
+    line-height: 1.3;
+  }
+  
+  p {
+    margin: 4px 0 0 0;
+    font-size: 14px;
+    color: #6b7280;
+    line-height: 1.4;
+  }
+}
+
+/* 🔥 按钮容器样式 */
+/* 🔥 对话框footer样式 */
+.p-dialog-footer {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-top: 1px solid #e5e7eb;
+  background: transparent;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  border-radius: 0 0 16px 16px;
+  box-sizing: border-box;
+}
+
+/* 🔥 取消按钮样式 */
+::ng-deep .p-button-outlined {
+  .p-button {
+    background: transparent !important;
+    border: 1.5px solid #d1d5db !important;
+    color: #6b7280 !important;
+    padding: 10px 24px !important;
+    font-weight: 500 !important;
+    border-radius: 10px !important;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    font-family: inherit !important;
+    font-size: 14px !important;
+    
+    &:hover {
+      background-color: #f3f4f6 !important;
+      border-color: #9ca3af !important;
+      color: #1f2937 !important;
+      transform: translateY(-2px) !important;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1) !important;
+    }
+    
+    &:active {
+      transform: translateY(0) !important;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08) !important;
+    }
+  }
+}
+
+/* 🔥 确定退出按钮样式 - 使用主题色 */
+::ng-deep .p-button-danger-custom {
+  .p-button {
+    background: linear-gradient(135deg, #1e3f66 0%, #2a5688 100%) !important;
+    border: none !important;
+    color: white !important;
+    padding: 10px 28px !important;
+    font-weight: 600 !important;
+    border-radius: 10px !important;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    font-family: inherit !important;
+    font-size: 14px !important;
+    box-shadow: 0 4px 12px rgba(30, 63, 102, 0.3) !important;
+    
+    &:hover {
+      background: linear-gradient(135deg, #2a5688 0%, #163a5e 100%) !important;
+      transform: translateY(-2px) !important;
+      box-shadow: 0 8px 24px rgba(30, 63, 102, 0.4) !important;
+    }
+    
+    &:active {
+      transform: translateY(0) !important;
+      box-shadow: 0 4px 12px rgba(30, 63, 102, 0.3) !important;
+    }
+  }
+}
+
+/* 🔥 对话框整体样式优化 */
+.p-dialog {
+  border-radius: 16px !important;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  backdrop-filter: blur(10px) !important;
+  overflow: hidden;
+}
+
+.p-dialog .p-dialog-header {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  padding: 24px !important;
+  border-radius: 16px 16px 0 0 !important;
+}
+
+.p-dialog .p-dialog-content {
+  padding: 0 24px !important;
+  background: white !important;
+}

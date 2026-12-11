@@ -1,0 +1,690 @@
+<div class="mqtt-management-container">
+  <p-toast></p-toast>
+  
+  <div class="grid">
+    <div class="col-12">
+      <p-tabs [(value)]="activeTab">
+        <p-tablist>
+          <p-tab value="config" class="flex items-center gap-2">
+            <i class="pi pi-cog"></i>
+            <span>连接配置</span>
+          </p-tab>
+          <p-tab value="publications" class="flex items-center gap-2">
+            <i class="pi pi-send"></i>
+            <span>发布管理</span>
+          </p-tab>
+          <p-tab value="subscriptions" class="flex items-center gap-2">
+            <i class="pi pi-download"></i>
+            <span>订阅管理</span>
+          </p-tab>
+        </p-tablist>
+        
+        <p-tabpanels>
+          <!-- 连接配置面板 -->
+          <p-tabpanel value="config">
+            <div class="grid">
+              <div class="col-12">
+                <div class="card">
+                  <div class="card-header flex justify-content-between align-items-center">
+                    <h5>MQTT连接配置</h5>
+                  </div>
+                  <div class="card-body">
+                    <!-- 连接配置表格 -->
+                    <p-table 
+                      [value]="connectionConfig ? [connectionConfig] : []" 
+                      dataKey="clientId"
+                      editMode="row"
+                      [tableStyle]="{'min-width': '50rem'}">
+                      
+                      <ng-template #header>
+                        <tr [ngClass]="{'table-header-primary': true}">
+                          <th>连接状态</th>
+                          <th>MQTT服务器</th>
+                          <th>客户端ID</th>
+                          <th>心跳间隔</th>
+                          <th>最后更新</th>
+                          <th style="width: 8rem">操作</th>
+                        </tr>
+                      </ng-template>
+                      
+                      <ng-template #body let-config let-editing="editing" let-ri="rowIndex">
+                        <tr [pEditableRow]="config">
+                          <td>
+                            <div class="connection-status-indicator" [ngClass]="{'connected': mqttConnected, 'disconnected': !mqttConnected}">
+                              <span class="status-dot"></span>
+                            </div>
+                          </td>
+                          <td>
+                            <p-cellEditor>
+                              <ng-template #input>
+                                <div class="flex gap-2">
+                                  <input pInputText type="text" [(ngModel)]="config.brokerUrl" style="width: 8rem" />
+                                  <input pInputNumber [(ngModel)]="config.brokerPort" style="width: 5rem" />
+                                </div>
+                              </ng-template>
+                              <ng-template #output>
+                                {{ config.brokerUrl }}:{{ config.brokerPort }}
+                              </ng-template>
+                            </p-cellEditor>
+                          </td>
+                          <td>
+                            <p-cellEditor>
+                              <ng-template #input>
+                                <input pInputText type="text" [(ngModel)]="config.clientId" />
+                              </ng-template>
+                              <ng-template #output>
+                                {{ config.clientId }}
+                              </ng-template>
+                            </p-cellEditor>
+                          </td>
+                          <td>
+                            <p-cellEditor>
+                              <ng-template #input>
+                                <input pInputNumber [(ngModel)]="config.keepAlive" />
+                              </ng-template>
+                              <ng-template #output>
+                                {{ config.keepAlive }}s
+                              </ng-template>
+                            </p-cellEditor>
+                          </td>
+                          <td>
+                            {{ config.updatedAt | date:'yyyy-MM-dd HH:mm:ss' }}
+                          </td>
+                          <td>
+                            <div class="flex gap-2">
+                              <button pButton pRipple type="button" [icon]="mqttConnected ? 'pi pi-power-off' : 'pi pi-play'" (click)="toggleConnection()" text rounded [ngClass]="{'btn-danger': mqttConnected, 'btn-success': !mqttConnected}" [disabled]="togglingConnection" [loading]="togglingConnection" [pTooltip]="mqttConnected ? '关闭MQTT连接' : '启动MQTT连接'" tooltipPosition="top"></button>
+                              <button *ngIf="!editing" pButton pRipple type="button" pInitEditableRow icon="pi pi-pencil" (click)="onConfigEditInit(config)" text rounded class="btn-info" [disabled]="mqttConnected" [pTooltip]="mqttConnected ? 'MQTT已连接，请先断开连接后再编辑' : '编辑配置'" tooltipPosition="top"></button>
+                              <button *ngIf="editing" pButton pRipple type="button" pSaveEditableRow icon="pi pi-check" (click)="onConfigEditSave(config)" text rounded class="btn-info" pTooltip="保存编辑" tooltipPosition="top"></button>
+                              <button *ngIf="editing" pButton pRipple type="button" pCancelEditableRow icon="pi pi-times" (click)="onConfigEditCancel(config, ri)" text rounded class="btn-secondary" pTooltip="取消编辑" tooltipPosition="top"></button>
+                            </div>
+                          </td>
+                        </tr>
+                      </ng-template>
+                      
+                      <ng-template #emptymessage>
+                        <tr>
+                          <td colspan="6" class="text-center">
+                            暂无连接配置数据
+                          </td>
+                        </tr>
+                      </ng-template>
+                    </p-table>
+                    
+                    <!-- 编辑连接配置表单（可折叠） -->
+                    <div class="mt-6" *ngIf="showConnectionForm">
+                      <div class="border-t border-surface-200 dark:border-surface-700 pt-6">
+                        <div class="flex justify-content-between align-items-center mb-4">
+                          <h6>编辑连接配置</h6>
+                          <p-button 
+                            icon="pi pi-times" 
+                            severity="secondary" 
+                            text 
+                            rounded 
+                            (click)="showConnectionForm = false">
+                          </p-button>
+                        </div>
+                        <form [formGroup]="connectionForm" class="grid">
+                          <div class="col-12 field">
+                            <label for="brokerUrl">Broker地址</label>
+                            <input 
+                              id="brokerUrl" 
+                              type="text" 
+                              pInputText 
+                              formControlName="brokerUrl"
+                              [class.ng-invalid.ng-dirty]="connectionForm.get('brokerUrl')?.invalid && connectionForm.get('brokerUrl')?.dirty" 
+                            />
+                            <small 
+                              class="p-error" 
+                              *ngIf="connectionForm.get('brokerUrl')?.invalid && connectionForm.get('brokerUrl')?.dirty">
+                              {{ getErrorMessage(connectionForm.get('brokerUrl'), 'brokerUrl') }}
+                            </small>
+                          </div>
+                          <div class="col-12 md:col-6 field">
+                            <label for="brokerPort">端口</label>
+                            <p-inputNumber 
+                              id="brokerPort" 
+                              formControlName="brokerPort"
+                              [min]="1" 
+                              [max]="65535"
+                              [showButtons]="true"
+                              [class.ng-invalid.ng-dirty]="connectionForm.get('brokerPort')?.invalid && connectionForm.get('brokerPort')?.dirty"
+                            >
+                            </p-inputNumber>
+                            <small 
+                              class="p-error" 
+                              *ngIf="connectionForm.get('brokerPort')?.invalid && connectionForm.get('brokerPort')?.dirty">
+                              {{ getErrorMessage(connectionForm.get('brokerPort'), 'brokerPort') }}
+                            </small>
+                          </div>
+                          <div class="col-12 md:col-6 field">
+                            <label for="clientId">客户端ID</label>
+                            <input 
+                              id="clientId" 
+                              type="text" 
+                              pInputText 
+                              formControlName="clientId"
+                              [class.ng-invalid.ng-dirty]="connectionForm.get('clientId')?.invalid && connectionForm.get('clientId')?.dirty"
+                            />
+                            <small 
+                              class="p-error" 
+                              *ngIf="connectionForm.get('clientId')?.invalid && connectionForm.get('clientId')?.dirty">
+                              {{ getErrorMessage(connectionForm.get('clientId'), 'clientId') }}
+                            </small>
+                          </div>
+                          <div class="col-12 md:col-6 field">
+                            <label for="username">用户名</label>
+                            <input 
+                              id="username" 
+                              type="text" 
+                              pInputText 
+                              formControlName="username"
+                            />
+                          </div>
+                          <div class="col-12 md:col-6 field">
+                            <label for="password">密码</label>
+                            <p-password 
+                              id="password" 
+                              formControlName="password"
+                              [feedback]="false"
+                            >
+                            </p-password>
+                          </div>
+                          <div class="col-12 field">
+                            <label for="keepAlive">心跳间隔(秒)</label>
+                            <p-inputNumber 
+                              id="keepAlive" 
+                              formControlName="keepAlive"
+                              [min]="10" 
+                              [max]="3600"
+                              [showButtons]="true"
+                              [class.ng-invalid.ng-dirty]="connectionForm.get('keepAlive')?.invalid && connectionForm.get('keepAlive')?.dirty"
+                            >
+                            </p-inputNumber>
+                            <small 
+                              class="p-error" 
+                              *ngIf="connectionForm.get('keepAlive')?.invalid && connectionForm.get('keepAlive')?.dirty">
+                              {{ getErrorMessage(connectionForm.get('keepAlive'), 'keepAlive') }}
+                            </small>
+                          </div>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </p-tabpanel>
+          
+          <!-- 发布管理面板 -->
+          <p-tabpanel value="publications">
+            <div class="grid">
+              <div class="col-12">
+                <div class="card">
+                  <div class="card-header flex justify-content-between align-items-center">
+                    <h5>MQTT发布配置</h5>
+                    <p-button 
+                      label="新增发布" 
+                      icon="pi pi-plus" 
+                      severity="primary"
+                      (click)="showCreatePublicationDialog()">
+                    </p-button>
+                  </div>
+                  <div class="card-body">
+                    <!-- 搜索和过滤 -->
+                    <div class="flex justify-content-between mb-3">
+                      <div class="flex gap-2">
+                        <input 
+                          type="text" 
+                          pInputText 
+                          placeholder="搜索主题..." 
+                          [(ngModel)]="publicationFilter" 
+                          (input)="filterPublications()"
+                          (keyup.enter)="filterPublications()"
+                          class="w-20rem"
+                          name="publicationFilter">
+                        <p-select 
+                          [options]="statusOptions" 
+                          [(ngModel)]="publicationEnabledFilter" 
+                          (onChange)="filterPublications()" 
+                          placeholder="状态过滤"
+                          optionLabel="label"
+                          optionValue="value"
+                          class="w-10rem"
+                          name="publicationEnabledFilter">
+                        </p-select>
+                      </div>
+                    </div>
+                    
+                    <p-table 
+                      [value]="filteredPublications" 
+                      dataKey="id"
+                      editMode="row"
+                      [paginator]="true" 
+                      [rows]="10" 
+                      [loading]="loadingPublications"
+                      [totalRecords]="publicationTotal"
+                      [first]="publicationFirst"
+                      (onPage)="onPublicationPageChange({first: $event.first, rows: $event.rows})"
+                      [tableStyle]="{'min-width': '60rem'}">
+                      
+                      <ng-template #header>
+                        <tr class="table-header-primary">
+                          <th>主题</th>
+                          <th>发布器名称</th>
+                          <th>QoS</th>
+                          <th>保留</th>
+                          <th>状态</th>
+                          <th>创建时间</th>
+                          <th>操作</th>
+                        </tr>
+                      </ng-template>
+                      
+                      <ng-template #body let-pub let-editing="editing" let-ri="rowIndex">
+                        <tr [pEditableRow]="pub">
+                          <td>
+                            {{ pub.topic }}
+                          </td>
+                          <td>
+                            <p-tag [value]="getPublisherName(pub)" styleClass="tag-primary"></p-tag>
+                          </td>
+                          <td>
+                            <p-cellEditor>
+                              <ng-template #input>
+                                <p-select [options]="qosOptions" [(ngModel)]="pub.qos" optionLabel="label" optionValue="value"></p-select>
+                              </ng-template>
+                              <ng-template #output>
+                                <span [pTooltip]="getQosTooltip(pub.qos)" tooltipPosition="top">{{ pub.qos }}</span>
+                              </ng-template>
+                            </p-cellEditor>
+                          </td>
+                          <td>
+                            <p-cellEditor>
+                              <ng-template #input>
+                                <p-toggleswitch [(ngModel)]="pub.retained" name="retained"></p-toggleswitch>
+                              </ng-template>
+                              <ng-template #output>
+                                <i [class]="pub.retained ? 'pi pi-check text-green-500' : 'pi pi-times text-red-500'" [pTooltip]="pub.retained ? '已保留' : '未保留'" tooltipPosition="top"></i>
+                              </ng-template>
+                            </p-cellEditor>
+                          </td>
+                          <td>
+                            <p-cellEditor>
+                              <ng-template #input>
+                                <p-toggleswitch [(ngModel)]="pub.enabled" name="enabled"></p-toggleswitch>
+                              </ng-template>
+                              <ng-template #output>
+                                <p-tag [value]="pub.enabled ? '已启用' : '已禁用'" [severity]="pub.enabled ? 'success' : 'danger'"></p-tag>
+                              </ng-template>
+                            </p-cellEditor>
+                          </td>
+                          <td>
+                            {{ pub.createdAt | date:'yyyy-MM-dd HH:mm:ss' }}
+                          </td>
+                          <td>
+                            <div class="flex gap-2">
+                              <button pButton pRipple type="button" icon="pi pi-eye" (click)="showPublicationDetails(pub)" text rounded class="btn-info" pTooltip="详情" tooltipPosition="top"></button>
+                              <button *ngIf="!editing" pButton pRipple type="button" pInitEditableRow icon="pi pi-pencil" (click)="onPublicationEditInit(pub)" text rounded class="btn-info" pTooltip="编辑" tooltipPosition="top"></button>
+                              <button *ngIf="editing" pButton pRipple type="button" pSaveEditableRow icon="pi pi-check" (click)="onPublicationEditSave(pub)" text rounded class="btn-info" pTooltip="保存" tooltipPosition="top"></button>
+                              <button *ngIf="editing" pButton pRipple type="button" pCancelEditableRow icon="pi pi-times" (click)="onPublicationEditCancel(pub, ri)" text rounded class="btn-secondary" pTooltip="取消" tooltipPosition="top"></button>
+                              <button pButton pRipple type="button" icon="pi pi-trash" [disabled]="pub.scope === 'default'" (click)="confirmDeletePublication(pub)" [pTooltip]="pub.scope === 'default' ? '系统默认配置禁止删除' : '删除'" tooltipPosition="top" [class.disabled]="pub.scope === 'default'"></button>
+                            </div>
+                          </td>
+                        </tr>
+                      </ng-template>
+                      
+                      <ng-template #emptymessage>
+                        <tr>
+                          <td colspan="7" class="text-center">
+                            暂无发布配置数据
+                          </td>
+                        </tr>
+                      </ng-template>
+                    </p-table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </p-tabpanel>
+          
+          <!-- 订阅管理面板 -->
+          <p-tabpanel value="subscriptions">
+            <div class="grid">
+              <div class="col-12">
+                <div class="card">
+                  <div class="card-header flex justify-content-between align-items-center">
+                    <h5>MQTT订阅配置</h5>
+                    <p-button 
+                      label="新增订阅" 
+                      icon="pi pi-plus" 
+                      severity="primary"
+                      (click)="showCreateSubscriptionDialog()">
+                    </p-button>
+                  </div>
+                  <div class="card-body">
+                    <!-- 搜索和过滤 -->
+                    <div class="flex justify-content-between mb-3">
+                      <div class="flex gap-2">
+                        <input 
+                          type="text" 
+                          pInputText 
+                          placeholder="搜索主题..." 
+                          [(ngModel)]="subscriptionFilter" 
+                          (input)="filterSubscriptions()"
+                          (keyup.enter)="filterSubscriptions()"
+                          class="w-20rem"
+                          name="subscriptionFilter">
+                        <p-select 
+                          [options]="statusOptions" 
+                          [(ngModel)]="subscriptionEnabledFilter" 
+                          (onChange)="filterSubscriptions()" 
+                          placeholder="状态过滤"
+                          optionLabel="label"
+                          optionValue="value"
+                          class="w-10rem"
+                          name="subscriptionEnabledFilter">
+                        </p-select>
+                      </div>
+                    </div>
+                    
+                    <!-- 订阅配置DataView -->
+                    <p-table 
+                      [value]="filteredSubscriptions" 
+                      dataKey="id"
+                      editMode="row"
+                      [paginator]="true" 
+                      [rows]="10" 
+                      [loading]="loadingSubscriptions"
+                      [totalRecords]="subscriptionTotal"
+                      [first]="subscriptionFirst"
+                      (onPage)="onSubscriptionPageChange({first: $event.first, rows: $event.rows})"
+                      [tableStyle]="{'min-width': '60rem'}">
+                      
+                      <ng-template #header>
+                        <tr class="table-header-primary">
+                          <th>主题</th>
+                          <th>订阅器名称</th>
+                          <th>QoS</th>
+                          <th>状态</th>
+                          <th>创建时间</th>
+                          <th>操作</th>
+                        </tr>
+                      </ng-template>
+                      
+                      <ng-template #body let-sub let-editing="editing" let-ri="rowIndex">
+                        <tr [pEditableRow]="sub">
+                          <td>
+                            {{ sub.topic }}
+                          </td>
+                          <td>
+                            <p-tag [value]="getSubscriptionName(sub)" styleClass="tag-primary"></p-tag>
+                          </td>
+                          <td>
+                            <p-cellEditor>
+                              <ng-template #input>
+                                <p-select [options]="qosOptions" [(ngModel)]="sub.qos" optionLabel="label" optionValue="value"></p-select>
+                              </ng-template>
+                              <ng-template #output>
+                                <span [pTooltip]="getQosTooltip(sub.qos)" tooltipPosition="top">{{ sub.qos }}</span>
+                              </ng-template>
+                            </p-cellEditor>
+                          </td>
+                          <td>
+                            <p-cellEditor>
+                              <ng-template #input>
+                                <p-toggleswitch [(ngModel)]="sub.enabled" name="enabled"></p-toggleswitch>
+                              </ng-template>
+                              <ng-template #output>
+                                <p-tag [value]="sub.enabled ? '已启用' : '已禁用'" [severity]="sub.enabled ? 'success' : 'danger'"></p-tag>
+                              </ng-template>
+                            </p-cellEditor>
+                          </td>
+                          <td>
+                            {{ sub.createdAt | date:'yyyy-MM-dd HH:mm:ss' }}
+                          </td>
+                          <td>
+                            <div class="flex gap-2">
+                              <button pButton pRipple type="button" icon="pi pi-eye" (click)="showSubscriptionDetails(sub)" text rounded class="btn-info" pTooltip="详情" tooltipPosition="top"></button>
+                              <button *ngIf="!editing" pButton pRipple type="button" pInitEditableRow icon="pi pi-pencil" (click)="onSubscriptionEditInit(sub)" text rounded class="btn-info" pTooltip="编辑" tooltipPosition="top"></button>
+                              <button *ngIf="editing" pButton pRipple type="button" pSaveEditableRow icon="pi pi-check" (click)="onSubscriptionEditSave(sub)" text rounded class="btn-info" pTooltip="保存" tooltipPosition="top"></button>
+                              <button *ngIf="editing" pButton pRipple type="button" pCancelEditableRow icon="pi pi-times" (click)="onSubscriptionEditCancel(sub, ri)" text rounded class="btn-secondary" pTooltip="取消" tooltipPosition="top"></button>
+                              <button pButton pRipple type="button" icon="pi pi-trash" [disabled]="sub.scope === 'default'" (click)="confirmDeleteSubscription(sub)" [pTooltip]="sub.scope === 'default' ? '系统默认配置禁止删除' : '删除'" tooltipPosition="top" [class.disabled]="sub.scope === 'default'"></button>
+                            </div>
+                          </td>
+                        </tr>
+                      </ng-template>
+                      
+                      <ng-template #emptymessage>
+                        <tr>
+                          <td colspan="6" class="text-center">
+                            暂无订阅配置数据
+                          </td>
+                        </tr>
+                      </ng-template>
+                    </p-table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </p-tabpanel>
+        </p-tabpanels>
+      </p-tabs>
+    </div>
+  </div>
+</div>
+
+<!-- 发布配置对话框 -->
+<app-publication-dialog 
+  [(visible)]="publicationDialogVisible" 
+  [publication]="selectedPublication"
+  (save)="onPublicationSave($event)">
+</app-publication-dialog>
+
+<!-- 订阅配置对话框 -->
+<app-subscription-dialog 
+  [(visible)]="subscriptionDialogVisible" 
+  [subscription]="selectedSubscription"
+  (save)="onSubscriptionSave($event)">
+</app-subscription-dialog>
+
+<!-- 确认删除对话框 -->
+<p-confirmDialog 
+  [style]="{ width: '450px' }" 
+  [baseZIndex]="10000"
+  rejectButtonStyleClass="p-button-text">
+</p-confirmDialog>
+
+<!-- 协议运行中无法断开对话框 -->
+<p-dialog 
+  [(visible)]="protocolRunningDialogVisible" 
+  [modal]="true" 
+  [style]="{ width: '450px' }"
+  [baseZIndex]="10000"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false">
+  <ng-template #header>
+    <div class="flex align-items-center">
+      <i class="pi pi-lock mr-2" style="font-size: 1.5rem; color: var(--primary-color);"></i>
+      <span>无法断开MQTT连接</span>
+    </div>
+  </ng-template>
+  <div class="flex flex-column gap-3">
+    <div class="flex align-items-start gap-2">
+      <i class="pi pi-info-circle" style="color: var(--primary-color); margin-top: 0.2rem;"></i>
+      <span>{{ protocolRunningErrorMessage }}</span>
+    </div>
+  </div>
+  <ng-template #footer>
+    <div class="flex justify-content-end gap-2">
+      <p-button 
+        label="我知道了" 
+        severity="primary"
+        (onClick)="protocolRunningDialogVisible = false">
+      </p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- 发布详情抽屉 -->
+<p-drawer 
+  header="发布详情" 
+  [(visible)]="publicationDetailDialogVisible" 
+  position="right"
+  [style]="{ width: '40%' }">
+  <div class="flex flex-column gap-3" *ngIf="selectedPublicationDetail">
+    <!-- 基本信息 -->
+    <p-fieldset legend="基本信息" [toggleable]="false" styleClass="surface-50">
+      <div class="flex flex-column gap-2">
+        <div class="flex align-items-center justify-content-between">
+          <span class="p-text-secondary">ID</span>
+          <span class="font-medium">{{ selectedPublicationDetail.id }}</span>
+        </div>
+        <div class="flex align-items-center justify-content-between">
+          <span class="p-text-secondary">作用域</span>
+          <span class="font-medium">{{ selectedPublicationDetail.scope === 'default' ? '系统默认' : selectedPublicationDetail.scope }}</span>
+        </div>
+        <div class="flex align-items-center justify-content-between">
+          <span class="p-text-secondary">主题</span>
+          <span class="font-medium">{{ selectedPublicationDetail.topic }}</span>
+        </div>
+      </div>
+    </p-fieldset>
+
+    <!-- 发布器信息 -->
+    <p-fieldset legend="发布器信息" [toggleable]="false" styleClass="surface-50">
+      <div class="flex flex-column gap-2">
+        <div class="flex align-items-center justify-content-between">
+          <span class="p-text-secondary">发布器类型</span>
+          <p-tag [value]="getPublisherTypeLabel(selectedPublicationDetail.publisherType)" styleClass="tag-primary"></p-tag>
+        </div>
+        <div class="flex align-items-center justify-content-between">
+          <span class="p-text-secondary">发布器名称</span>
+          <span class="font-medium">{{ getPublisherName(selectedPublicationDetail) }}</span>
+        </div>
+      </div>
+    </p-fieldset>
+
+    <!-- MQTT配置 -->
+    <p-fieldset legend="MQTT配置" [toggleable]="false" styleClass="surface-50">
+      <div class="flex flex-column gap-2">
+        <div class="flex align-items-center justify-content-between">
+          <span class="p-text-secondary">QoS</span>
+          <span class="font-medium" [pTooltip]="getQosTooltip(selectedPublicationDetail.qos)" tooltipPosition="top">{{ selectedPublicationDetail.qos }}</span>
+        </div>
+        <div class="flex align-items-center justify-content-between">
+          <span class="p-text-secondary">保留</span>
+          <p-tag [value]="selectedPublicationDetail.retained ? '已保留' : '未保留'" [severity]="selectedPublicationDetail.retained ? 'success' : 'secondary'"></p-tag>
+        </div>
+        <div class="flex align-items-center justify-content-between">
+          <span class="p-text-secondary">状态</span>
+          <p-tag [value]="selectedPublicationDetail.enabled ? '已启用' : '已禁用'" [severity]="selectedPublicationDetail.enabled ? 'success' : 'danger'"></p-tag>
+        </div>
+      </div>
+    </p-fieldset>
+
+    <!-- 配置详情 -->
+    <p-fieldset legend="配置详情" [toggleable]="false" styleClass="surface-50">
+      <div class="flex flex-column gap-2">
+        <div class="flex flex-column align-items-start gap-2">
+          <span class="p-text-secondary mb-1">发布器配置</span>
+          <div class="surface-900 text-white p-3 border-round" style="width: 100%; font-family: monospace; font-size: 0.85rem; white-space: pre-wrap; word-break: break-all; min-height: 120px; overflow-x: auto;">{{ formatConfig(selectedPublicationDetail.publisherConfig) }}</div>
+        </div>
+      </div>
+    </p-fieldset>
+
+    <!-- 时间信息 -->
+    <p-fieldset legend="时间信息" [toggleable]="false" styleClass="surface-50">
+      <div class="flex flex-column gap-2">
+        <div class="flex align-items-center justify-content-between">
+          <span class="p-text-secondary">创建时间</span>
+          <span class="font-medium">{{ selectedPublicationDetail.createdAt | date: 'yyyy-MM-dd HH:mm:ss' }}</span>
+        </div>
+        <div class="flex align-items-center justify-content-between">
+          <span class="p-text-secondary">更新时间</span>
+          <span class="font-medium">{{ selectedPublicationDetail.updatedAt | date: 'yyyy-MM-dd HH:mm:ss' }}</span>
+        </div>
+      </div>
+    </p-fieldset>
+  </div>
+  <ng-template pTemplate="footer">
+    <p-button label="关闭" severity="secondary" (click)="publicationDetailDialogVisible = false" />
+  </ng-template>
+</p-drawer>
+
+<!-- 订阅详情抽屉 -->
+<p-drawer 
+  header="订阅详情" 
+  [(visible)]="subscriptionDetailDialogVisible" 
+  position="right"
+  [style]="{ width: '40%' }">
+  <div class="flex flex-column gap-3" *ngIf="selectedSubscriptionDetail">
+    <!-- 基本信息 -->
+    <p-fieldset legend="基本信息" [toggleable]="false" styleClass="surface-50">
+      <div class="flex flex-column gap-2">
+        <div class="flex align-items-center justify-content-between">
+          <span class="p-text-secondary">ID</span>
+          <span class="font-medium">{{ selectedSubscriptionDetail.id }}</span>
+        </div>
+        <div class="flex align-items-center justify-content-between">
+          <span class="p-text-secondary">作用域</span>
+          <span class="font-medium">{{ selectedSubscriptionDetail.scope === 'default' ? '系统默认' : selectedSubscriptionDetail.scope }}</span>
+        </div>
+        <div class="flex align-items-center justify-content-between">
+          <span class="p-text-secondary">主题</span>
+          <span class="font-medium">{{ selectedSubscriptionDetail.topic }}</span>
+        </div>
+      </div>
+    </p-fieldset>
+
+    <!-- 订阅器信息 -->
+    <p-fieldset legend="订阅器信息" [toggleable]="false" styleClass="surface-50">
+      <div class="flex flex-column gap-2">
+        <div class="flex align-items-center justify-content-between">
+          <span class="p-text-secondary">订阅器类型</span>
+          <p-tag [value]="getHandlerTypeLabel(selectedSubscriptionDetail.subscriberType)" styleClass="tag-primary"></p-tag>
+        </div>
+      </div>
+    </p-fieldset>
+
+    <!-- MQTT配置 -->
+    <p-fieldset legend="MQTT配置" [toggleable]="false" styleClass="surface-50">
+      <div class="flex flex-column gap-2">
+        <div class="flex align-items-center justify-content-between">
+          <span class="p-text-secondary">QoS</span>
+          <span class="font-medium" [pTooltip]="getQosTooltip(selectedSubscriptionDetail.qos)" tooltipPosition="top">{{ selectedSubscriptionDetail.qos }}</span>
+        </div>
+        <div class="flex align-items-center justify-content-between">
+          <span class="p-text-secondary">状态</span>
+          <p-tag [value]="selectedSubscriptionDetail.enabled ? '已启用' : '已禁用'" [severity]="selectedSubscriptionDetail.enabled ? 'success' : 'danger'"></p-tag>
+        </div>
+      </div>
+    </p-fieldset>
+
+    <!-- 配置详情 -->
+    <p-fieldset legend="配置详情" [toggleable]="false" styleClass="surface-50">
+      <div class="flex flex-column gap-2">
+        <div class="flex flex-column align-items-start gap-2">
+          <span class="p-text-secondary mb-1">订阅器配置</span>
+          <div class="surface-900 text-white p-3 border-round" style="width: 100%; font-family: monospace; font-size: 0.85rem; white-space: pre-wrap; word-break: break-all; min-height: 120px; overflow-x: auto;">{{ formatConfig(selectedSubscriptionDetail.subscriberConfig) }}</div>
+        </div>
+      </div>
+    </p-fieldset>
+
+    <!-- 时间信息 -->
+    <p-fieldset legend="时间信息" [toggleable]="false" styleClass="surface-50">
+      <div class="flex flex-column gap-2">
+        <div class="flex align-items-center justify-content-between">
+          <span class="p-text-secondary">创建时间</span>
+          <span class="font-medium">{{ selectedSubscriptionDetail.createdAt | date: 'yyyy-MM-dd HH:mm:ss' }}</span>
+        </div>
+        <div class="flex align-items-center justify-content-between">
+          <span class="p-text-secondary">更新时间</span>
+          <span class="font-medium">{{ selectedSubscriptionDetail.updatedAt | date: 'yyyy-MM-dd HH:mm:ss' }}</span>
+        </div>
+      </div>
+    </p-fieldset>
+  </div>
+  <ng-template pTemplate="footer">
+    <p-button label="关闭" severity="secondary" (click)="subscriptionDetailDialogVisible = false" />
+  </ng-template>
+</p-drawer>

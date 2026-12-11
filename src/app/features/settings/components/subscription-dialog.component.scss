@@ -1,0 +1,41 @@
+.subscription-form-container {
+  padding: 1rem 0;
+  
+  .field {
+    margin-bottom: 1rem;
+    
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+    
+    small {
+      display: block;
+      margin-top: 0.25rem;
+      
+      &.text-500 {
+        color: var(--text-color-secondary);
+        font-style: italic;
+      }
+      
+      &.p-error {
+        color: var(--red-500);
+      }
+    }
+  }
+  
+  :host ::ng-deep {
+    .p-dialog-content {
+      padding: 0 1.5rem;
+    }
+    
+    .p-dropdown {
+      width: 100%;
+    }
+    
+    .p-inputtextarea {
+      width: 100%;
+    }
+  }
+}

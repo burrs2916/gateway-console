@@ -1,0 +1,65 @@
+<p-drawer
+  [visible]="visible"
+  (visibleChange)="visibleChange.emit($event)"
+  position="left"
+  [showCloseIcon]="true"
+  [modal]="true"
+  [dismissible]="true"
+  [blockScroll]="false"
+  [baseZIndex]="1000"
+  styleClass="sidebar-drawer">
+  
+  <ng-template pTemplate="header">
+    <div class="sidebar-header-custom">
+      <i class="pi pi-th-large mr-2"></i>
+      <span class="sidebar-title">鼎飞益矿井喷雾降尘智能管控系统</span>
+    </div>
+  </ng-template>
+
+  <div class="sidebar-divider"></div>
+
+  <div class="sidebar-content-custom">
+    <div class="overflow-y-auto">
+      <ul>
+        <li *ngFor="let item of menuItems">
+          <!-- 父级菜单项 -->
+          <a
+            *ngIf="!item.subItems || item.subItems.length === 0"
+            pRipple
+            class="menu-item-link"
+            [routerLink]="[item.route]"
+            routerLinkActive="active"
+            (click)="onMenuClick(item)">
+            <i [class]="item.icon + ' text-lg'"></i>
+            <span class="menu-item-text">{{ item.label }}</span>
+          </a>
+          
+          <!-- 有子菜单的父级菜单项 -->
+          <div
+            *ngIf="item.subItems && item.subItems.length > 0"
+            class="menu-item-link menu-item-parent"
+            (click)="onMenuClick(item)">
+            <i [class]="item.icon + ' text-lg'"></i>
+            <span class="menu-item-text">{{ item.label }}</span>
+            <i [class]="item.expanded ? 'pi pi-chevron-up menu-arrow' : 'pi pi-chevron-down menu-arrow'"></i>
+          </div>
+          
+          <!-- 子菜单 -->
+          <ul class="submenu" [@submenuAnimation]="item.expanded ? 'expanded' : 'collapsed'" *ngIf="item.subItems">
+            <li *ngFor="let subItem of item.subItems">
+              <a
+                pRipple
+                class="submenu-item-link"
+                [routerLink]="[subItem.route]"
+                routerLinkActive="active"
+                (click)="onMenuClick(subItem)">
+                <i [class]="subItem.icon + ' text-sm'"></i>
+                <span class="submenu-item-text">{{ subItem.label }}</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+</p-drawer>

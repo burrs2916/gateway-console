@@ -1,0 +1,702 @@
+/* ============================================
+   MQTT管理页面样式
+   ============================================ */
+
+// 隐藏标签页导航按钮
+.p-tablist-nav-button {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+// 连接状态指示器
+.connection-status-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  
+  .status-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: var(--danger-color);
+    transition: all 0.3s ease;
+  }
+  
+  &.connected {
+    .status-dot {
+      background-color: var(--success-color);
+      box-shadow: 0 0 8px var(--success-color);
+    }
+  }
+  
+  &.disconnected {
+    .status-dot {
+      background-color: var(--danger-color);
+      animation: pulse-red 1.5s infinite;
+    }
+  }
+}
+
+@keyframes pulse-red {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+  }
+}
+
+.mqtt-management-container {
+  padding: var(--spacing-md);
+  min-height: 0;
+  background-color: var(--surface-ground);
+  
+  // 页面标题样式
+  .page-header {
+    margin-bottom: var(--spacing-lg);
+    
+    h2 {
+      margin: 0 0 var(--spacing-sm) 0;
+      font-size: var(--font-size-2xl);
+      font-weight: var(--font-weight-semibold);
+      color: var(--primary-color);
+    }
+    
+    p {
+      margin: 0;
+      color: var(--text-secondary-color);
+      font-size: var(--font-size-base);
+    }
+  }
+  
+  .card {
+    margin-bottom: var(--spacing-md);
+    box-shadow: var(--shadow-2);
+    border-radius: var(--border-radius-base);
+    background-color: var(--surface-card);
+    border: 1px solid var(--border-color);
+    
+    .card-header {
+      background-color: var(--surface-section);
+      border-bottom: 1px solid var(--border-color);
+      padding: var(--spacing-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      
+      h5 {
+        margin: 0;
+        color: var(--primary-color);
+        font-weight: var(--font-weight-semibold);
+        font-size: var(--font-size-lg);
+      }
+    }
+    
+    .card-body {
+      padding: var(--spacing-md);
+    }
+    
+    .card-footer {
+      background-color: var(--surface-section);
+      border-top: 1px solid var(--border-color);
+      padding: var(--spacing-md);
+      display: flex;
+      gap: var(--spacing-sm);
+      justify-content: flex-end;
+    }
+  }
+  
+  .field {
+    margin-bottom: var(--spacing-md);
+    
+    label {
+      display: block;
+      margin-bottom: var(--spacing-sm);
+      font-weight: var(--font-weight-medium);
+      color: var(--text-color);
+    }
+    
+    input {
+      width: 100%;
+      padding: var(--spacing-sm) var(--spacing-base);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-base);
+      background-color: var(--surface-section);
+      color: var(--text-color);
+      transition: border-color var(--transition-duration-base) var(--transition-timing-ease);
+      
+      &:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 2px rgba(30, 63, 102, 0.2);
+        outline: none;
+      }
+      
+      &:disabled {
+        background-color: var(--surface-hover);
+        opacity: 0.6;
+      }
+    }
+    
+    .p-inputtext {
+      width: 100%;
+    }
+    
+    .p-dropdown {
+      width: 100%;
+    }
+    
+    .p-toggleswitch {
+      margin-top: var(--spacing-xs);
+    }
+  }
+  
+  // DataView样式
+  .data-view-list {
+    .data-view-item {
+      display: flex;
+      padding: var(--spacing-md);
+      border-bottom: 1px solid var(--border-color);
+      
+      &.border-top {
+        border-top: 1px solid var(--border-color);
+      }
+      
+      .item-icon {
+        flex: 0 0 120px;
+        position: relative;
+        margin-right: var(--spacing-lg);
+        
+        .icon-container {
+          width: 100%;
+          height: 80px;
+          background-color: var(--surface-hover);
+          border-radius: var(--border-radius-base);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          
+          i {
+            font-size: 2rem;
+            color: var(--primary-color);
+          }
+        }
+        
+        p-tag {
+          position: absolute;
+          top: 10px;
+          right: 10px;
+        }
+      }
+      
+      .item-content {
+        flex: 1;
+        
+        h3 {
+          margin: 0 0 var(--spacing-sm) 0;
+          color: var(--primary-color);
+          font-size: var(--font-size-xl);
+          font-weight: var(--font-weight-semibold);
+        }
+        
+        p {
+          margin: 0 0 var(--spacing-sm) 0;
+          color: var(--text-secondary-color);
+          font-size: var(--font-size-sm);
+        }
+        
+        .item-meta {
+          display: flex;
+          gap: var(--spacing-md);
+          margin-top: var(--spacing-sm);
+          
+          span {
+            font-size: var(--font-size-xs);
+            color: var(--text-muted-color);
+            
+            i {
+              margin-right: var(--spacing-xs);
+            }
+          }
+        }
+      }
+      
+      .item-actions {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-sm);
+        align-items: flex-end;
+      }
+    }
+  }
+  
+  // 表格样式
+  .table-header-primary {
+    background-color: var(--primary-color) !important;
+    
+    th {
+      background-color: var(--primary-color) !important;
+      color: #ffffff !important;
+      font-weight: var(--font-weight-semibold);
+      border: 1px solid var(--border-color);
+      padding: var(--spacing-base);
+      text-align: left;
+    }
+  }
+  
+  .p-datatable {
+    ::ng-deep {
+      .p-datatable-header {
+        background-color: var(--primary-color) !important;
+        border: 1px solid var(--border-color);
+        border-bottom: none;
+        padding: var(--spacing-base);
+        color: #ffffff !important;
+        font-weight: var(--font-weight-semibold);
+      }
+      
+      .p-datatable-thead > tr > th {
+        background-color: var(--primary-color) !important;
+        color: #ffffff !important;
+        font-weight: var(--font-weight-semibold);
+        border: 1px solid var(--border-color);
+        padding: var(--spacing-base);
+        text-align: left;
+      }
+    }
+    
+    .p-datatable-tbody > tr {
+      background-color: var(--surface-section);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+      
+      &:hover {
+        background-color: var(--surface-hover);
+      }
+      
+      &.p-datatable-row-selected {
+        background-color: rgba(30, 63, 102, 0.1);
+      }
+      
+      > td {
+        padding: var(--spacing-base);
+        border: 1px solid var(--border-color);
+      }
+    }
+    
+    .p-datatable-tfoot > tr > td {
+      background-color: var(--surface-hover);
+      color: var(--text-color);
+      font-weight: var(--font-weight-semibold);
+      border: 1px solid var(--border-color);
+      padding: var(--spacing-base);
+    }
+  }
+  
+  // 标签页样式 - 使用最高优先级
+  :host {
+    // 隐藏标签页导航按钮
+    ::ng-deep .p-tablist-nav-button {
+      display: none !important;
+    }
+    
+    // 覆盖PrimeNG的CSS变量
+    --p-tabs-tab-active-background: var(--surface-card) !important;
+    --p-tabs-tab-active-border-color: var(--primary-color) !important;
+    --p-tabs-tab-active-color: var(--primary-color) !important;
+    --p-tabs-tab-hover-background: var(--surface-hover) !important;
+    --p-tabs-tab-hover-border-color: var(--border-color) !important;
+    --p-tabs-tab-hover-color: var(--primary-color) !important;
+    --p-tabs-inkbar-background: var(--primary-color) !important;
+    
+    ::ng-deep {
+      // 标签页容器
+      .p-tablist-content {
+        background-color: var(--surface-section) !important;
+        border: 1px solid var(--border-color) !important;
+        border-bottom: none !important;
+        padding: var(--spacing-xs) !important;
+      }
+      
+      // 标签页列表
+      .p-tablist-tab-list {
+        background-color: transparent !important;
+      }
+      
+      // 单个标签页
+      .p-tab {
+        background-color: transparent !important;
+        border: 1px solid transparent !important;
+        border-bottom: none !important;
+        color: var(--text-secondary-color) !important;
+        padding: var(--spacing-sm) var(--spacing-base) !important;
+        border-radius: var(--border-radius-base) !important;
+        transition: all var(--transition-duration-base) var(--transition-timing-ease) !important;
+        
+        i {
+          color: var(--text-secondary-color) !important;
+          transition: color var(--transition-duration-base) var(--transition-timing-ease) !important;
+        }
+        
+        &:not(.p-disabled):hover {
+          background-color: var(--surface-hover) !important;
+          color: var(--primary-color) !important;
+          
+          i {
+            color: var(--primary-color) !important;
+          }
+        }
+        
+        &.p-tab-active {
+          background-color: var(--surface-card) !important;
+          border-color: var(--border-color) !important;
+          color: var(--primary-color) !important;
+          font-weight: var(--font-weight-semibold) !important;
+          border-bottom: 2px solid var(--primary-color) !important;
+          
+          i {
+            color: var(--primary-color) !important;
+          }
+        }
+      }
+      
+      // 活动指示条
+      .p-tablist-active-bar {
+        background-color: var(--primary-color) !important;
+      }
+      
+      // 标签页内容面板
+      .p-tabview-panels {
+        background-color: var(--surface-card) !important;
+        border: 1px solid var(--border-color) !important;
+        padding: var(--spacing-md) !important;
+        color: var(--text-color) !important;
+      }
+    }
+  }
+  
+  // 全局标签页样式覆盖 - 确保在整个应用中生效
+  :global {
+    .p-tablist-tab-list .p-tab.p-tab-active {
+      color: var(--primary-color) !important;
+      border-bottom: 2px solid var(--primary-color) !important;
+    }
+    
+    .p-tablist-tab-list .p-tab:not(.p-disabled):hover {
+      color: var(--primary-color) !important;
+    }
+    
+    .p-tablist-active-bar {
+      background-color: var(--primary-color) !important;
+    }
+  }
+  
+  // 按钮样式
+  .p-button {
+    &.p-button-primary {
+      background-color: var(--primary-color) !important;
+      border-color: var(--primary-color) !important;
+      color: var(--primary-text-color) !important;
+      
+      &:hover {
+        background-color: var(--primary-hover-color) !important;
+        border-color: var(--primary-hover-color) !important;
+      }
+      
+      &:active {
+        background-color: var(--primary-active-color) !important;
+        border-color: var(--primary-active-color) !important;
+      }
+    }
+    
+    // 默认按钮也使用主色调
+    &:not(.p-button-secondary):not(.p-button-success):not(.p-button-warning):not(.p-button-danger):not(.p-button-info):not(.p-button-text):not(.p-button-outlined):not(.p-button-link) {
+      background-color: var(--primary-color) !important;
+      border-color: var(--primary-color) !important;
+      color: var(--primary-text-color) !important;
+      
+      &:hover {
+        background-color: var(--primary-hover-color) !important;
+        border-color: var(--primary-hover-color) !important;
+      }
+      
+      &:active {
+        background-color: var(--primary-active-color) !important;
+        border-color: var(--primary-active-color) !important;
+      }
+    }
+    
+    &.p-button-secondary {
+      background-color: var(--secondary-color);
+      border-color: var(--secondary-color);
+      color: #ffffff;
+      
+      &:hover {
+        background-color: var(--secondary-hover-color);
+        border-color: var(--secondary-hover-color);
+      }
+    }
+    
+    &.p-button-success {
+      background-color: var(--success-color);
+      border-color: var(--success-color);
+      color: #ffffff;
+      
+      &:hover {
+        background-color: var(--success-hover-color);
+        border-color: var(--success-hover-color);
+      }
+    }
+    
+    &.p-button-warning {
+      background-color: var(--warning-color);
+      border-color: var(--warning-color);
+      color: #ffffff;
+      
+      &:hover {
+        background-color: var(--warning-hover-color);
+        border-color: var(--warning-hover-color);
+      }
+    }
+    
+    &.p-button-danger {
+      background-color: var(--danger-color);
+      border-color: var(--danger-color);
+      color: #ffffff;
+      
+      &:hover {
+        background-color: var(--danger-hover-color);
+        border-color: var(--danger-hover-color);
+      }
+    }
+    
+    &.p-button-info {
+      background-color: var(--info-color);
+      border-color: var(--info-color);
+      color: #ffffff;
+      
+      &:hover {
+        background-color: var(--info-hover-color);
+        border-color: var(--info-hover-color);
+      }
+    }
+  }
+  
+  // 标签样式
+  .p-tag {
+    &.p-tag-success {
+      background-color: var(--success-color);
+      color: #ffffff;
+    }
+    
+    &.p-tag-danger {
+      background-color: var(--danger-color);
+      color: #ffffff;
+    }
+    
+    &.p-tag-warning {
+      background-color: var(--warning-color);
+      color: #ffffff;
+    }
+    
+    &.p-tag-info {
+      background-color: var(--info-color);
+      color: #ffffff;
+    }
+  }
+  
+  // 输入框样式
+  .p-inputtext {
+    background-color: var(--surface-section);
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    
+    &.p-filled {
+      background-color: var(--surface-section);
+    }
+    
+    &:enabled:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 2px rgba(30, 63, 102, 0.2);
+    }
+    
+    &:disabled {
+      background-color: var(--surface-hover);
+      opacity: 0.6;
+    }
+  }
+  
+  // 下拉菜单样式
+  .p-dropdown {
+    background-color: var(--surface-section);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-base);
+    transition: border-color var(--transition-duration-base) var(--transition-timing-ease);
+    
+    &:not(.p-disabled):hover {
+      border-color: var(--primary-color);
+    }
+    
+    &:not(.p-disabled).p-focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 2px rgba(30, 63, 102, 0.2);
+    }
+    
+    .p-dropdown-label {
+      color: var(--text-color);
+    }
+    
+    .p-dropdown-trigger {
+      color: var(--text-secondary-color);
+    }
+  }
+  
+  .p-dropdown-panel {
+    background-color: var(--surface-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-base);
+    box-shadow: var(--shadow-3);
+    
+    .p-dropdown-items {
+      .p-dropdown-item {
+        color: var(--text-color);
+        padding: var(--spacing-sm) var(--spacing-base);
+        transition: background-color var(--transition-duration-base) var(--transition-timing-ease);
+        
+        &:hover {
+          background-color: var(--surface-hover);
+          color: var(--text-color);
+        }
+        
+        &.p-highlight {
+          background-color: rgba(30, 63, 102, 0.1);
+          color: var(--primary-color);
+        }
+      }
+    }
+  }
+  
+  // 分页器样式 - 与系统配置信息保持一致
+  ::ng-deep .p-paginator {
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background-color: var(--surface-section);
+  }
+  
+  ::ng-deep .p-paginator .p-paginator-pages .p-paginator-page {
+    min-width: 2rem;
+    height: 2rem;
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    background-color: var(--surface-section);
+  }
+  
+  ::ng-deep .p-paginator .p-paginator-pages .p-paginator-page.p-highlight {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: var(--primary-text-color);
+  }
+  
+  ::ng-deep .p-paginator .p-paginator-pages .p-paginator-page:hover {
+    background-color: var(--primary-light-color);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+  }
+  
+  ::ng-deep .p-paginator .p-paginator-current {
+    background-color: transparent;
+    border: none;
+    color: var(--text-color);
+    padding: 0 0.5rem;
+  }
+  
+  ::ng-deep .p-paginator .p-paginator-next,
+  ::ng-deep .p-paginator .p-paginator-prev,
+  ::ng-deep .p-paginator .p-paginator-first,
+  ::ng-deep .p-paginator .p-paginator-last {
+    color: var(--primary-color);
+    border: 1px solid var(--border-color);
+    background-color: var(--surface-section);
+  }
+  
+  ::ng-deep .p-paginator .p-paginator-next:hover,
+  ::ng-deep .p-paginator .p-paginator-prev:hover,
+  ::ng-deep .p-paginator .p-paginator-first:hover,
+  ::ng-deep .p-paginator .p-paginator-last:hover {
+    background-color: var(--primary-light-color);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+  }
+  
+  ::ng-deep .p-paginator .p-paginator-jtp-select .p-dropdown {
+    border: 1px solid var(--border-color);
+    background-color: var(--surface-section);
+  }
+  
+  ::ng-deep .p-paginator .p-paginator-jtp-select .p-dropdown:hover {
+    border-color: var(--primary-color);
+  }
+  
+  // 主题色标签样式
+  .tag-primary {
+    background-color: var(--primary-color) !important;
+    color: var(--primary-text-color) !important;
+    border: 1px solid var(--primary-color) !important;
+    
+    &:hover {
+      background-color: var(--primary-hover-color) !important;
+      border-color: var(--primary-hover-color) !important;
+    }
+  }
+  
+  // 自定义按钮颜色类
+  .btn-info {
+    background-color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    color: #ffffff !important;
+    
+    &:hover {
+      background-color: var(--primary-hover-color) !important;
+      border-color: var(--primary-hover-color) !important;
+    }
+    
+    &:active {
+      background-color: var(--primary-active-color) !important;
+      border-color: var(--primary-active-color) !important;
+    }
+  }
+  
+  .btn-success {
+    background-color: var(--success-color) !important;
+    border-color: var(--success-color) !important;
+    color: #ffffff !important;
+    
+    &:hover {
+      background-color: var(--success-hover-color) !important;
+      border-color: var(--success-hover-color) !important;
+    }
+    
+    &:active {
+      background-color: var(--success-active-color) !important;
+      border-color: var(--success-active-color) !important;
+    }
+  }
+  
+  .btn-secondary {
+    background-color: var(--secondary-color) !important;
+    border-color: var(--secondary-color) !important;
+    color: #ffffff !important;
+    
+    &:hover {
+      background-color: var(--secondary-hover-color) !important;
+      border-color: var(--secondary-hover-color) !important;
+    }
+    
+    &:active {
+      background-color: var(--secondary-active-color) !important;
+      border-color: var(--secondary-active-color) !important;
+    }
+  }
+}

@@ -1,0 +1,781 @@
+<div class="monitoring-page">
+  <!-- 页面标题 -->
+  <div class="page-header">
+    <div class="header-left">
+      <h2>数据监控中心</h2>
+      <p>实时传感器数据、历史趋势、设备/系统事件与采集配置管理</p>
+    </div>
+    <div class="header-right">
+      <div class="live-clock">
+        <i class="pi pi-clock"></i>
+        <span class="clock-time">{{ liveClock }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 导航 -->
+  <p-tabView [(activeIndex)]="activeTabIndex" (onChange)="onTabChange($event)" styleClass="monitoring-tabs">
+    <!-- Tab 0: 采集配置 -->
+    <p-tabPanel>
+      <ng-template pTemplate="header">
+        <span class="tab-header"><i class="pi pi-sliders-h"></i><span>采集配置</span></span>
+      </ng-template>
+
+      <div class="tab-content">
+        <div class="filter-bar">
+          <p-button label="新增配置" icon="pi pi-plus" (onClick)="openCreateConfigDialog()" />
+          <p-button icon="pi pi-refresh" [text]="true" [loading]="configLoading"
+                    (onClick)="loadCollectionConfigs()" pTooltip="刷新" tooltipPosition="bottom" />
+        </div>
+
+        <div *ngIf="configLoading" class="state-box loading-state">
+          <i class="pi pi-spin pi-spinner"></i><p>加载中...</p>
+        </div>
+
+        <p-table [value]="collectionConfigs" [paginator]="true" [rows]="15" [loading]="configLoading"
+                 styleClass="data-table" responsiveLayout="scroll" *ngIf="!configLoading">
+          <ng-template pTemplate="header">
+            <tr><th>ID</th><th>协议实例</th><th>目标集控器</th><th>传感器类型</th><th>采集间隔(秒)</th><th>启用</th><th>更新时间</th><th>操作</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-config>
+            <tr>
+              <td class="mono">#{{ config.id }}</td>
+              <td>{{ getProtocolName(config.protocol_instance_code) }}</td>
+              <td>{{ getDeviceDisplayName(config.device_id) }}</td>
+              <td>{{ getSensorTypeLabel(config.sensor_type) }}</td>
+              <td class="mono">{{ config.check_interval_seconds }}</td>
+              <td><p-tag [value]="config.enabled ? '启用' : '停用'" [severity]="config.enabled ? 'success' : 'danger'" /></td>
+              <td>{{ config.updated_at }}</td>
+              <td>
+                <div class="row-actions">
+                  <p-button icon="pi pi-pencil" [text]="true" styleClass="p-button-sm"
+                            (onClick)="openEditConfigDialog(config)" pTooltip="编辑" tooltipPosition="bottom" />
+                  <p-button icon="pi pi-trash" [text]="true" severity="danger" styleClass="p-button-sm"
+                            (onClick)="deleteCollectionConfig(config.id)" pTooltip="删除" tooltipPosition="bottom" />
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr><td colspan="8" class="empty-row">暂无采集配置，请点击「新增配置」创建</td></tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </p-tabPanel>
+
+    <!-- Tab 1: 实时监控 -->
+    <p-tabPanel>
+      <ng-template pTemplate="header">
+        <span class="tab-header"><i class="pi pi-bolt"></i><span>实时监控</span></span>
+      </ng-template>
+
+      <div class="tab-content">
+        <!-- 工具栏 -->
+        <div class="filter-bar">
+          <div class="auto-refresh-controls">
+            <!-- WebSocket 连接状态 -->
+            <span class="ws-status" [class.connected]="wsConnected" [class.disconnected]="!wsConnected">
+              <i class="pi" [class.pi-circle-fill]="wsConnected" [class.pi-circle]="!wsConnected"></i>
+              <span>{{ wsConnected ? '实时连接' : '离线' }}</span>
+            </span>
+          </div>
+          <p-button icon="pi pi-refresh" [text]="true" [loading]="latestLoading"
+                    (onClick)="refreshLatest()" pTooltip="手动刷新" tooltipPosition="bottom" />
+        </div>
+
+        <!-- 加载中 -->
+        <div *ngIf="latestLoading && sensorLatest.length === 0" class="state-box loading-state">
+          <i class="pi pi-spin pi-spinner"></i><p>数据加载中...</p>
+        </div>
+        <!-- 错误 -->
+        <div *ngIf="error && activeTabIndex === 1" class="state-box error-state">
+          <i class="pi pi-exclamation-triangle"></i>
+          <span>{{ error }}</span>
+          <p-button label="重试" icon="pi pi-refresh" [text]="true" (onClick)="retry()" />
+        </div>
+
+        <!-- 传感器类型统计卡片（动态：有什么类型显示什么） -->
+        <div class="sensor-type-stats" *ngIf="!latestLoading && !error && sensorTypeStats.length > 0">
+          <div class="type-stat-card" *ngFor="let stat of sensorTypeStats"
+               [style.border-top-color]="getSensorMeta(stat.type).color">
+            <div class="stat-icon" [style.background]="getSensorMeta(stat.type).color + '18'" [style.color]="getSensorMeta(stat.type).color">
+              <i class="pi" [class]="getSensorMeta(stat.type).icon"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">{{ stat.label }}传感器</span>
+              <div class="stat-numbers">
+                <span class="stat-total">{{ stat.total }}</span>
+                <span class="stat-unit">台</span>
+              </div>
+              <div class="stat-sub">
+                <span class="stat-online"><i class="pi pi-circle-fill"></i> 在线 {{ stat.online }}</span>
+                <span class="stat-offline"><i class="pi pi-circle"></i> 离线 {{ stat.offline }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 传感器卡片网格 -->
+        <div class="sensor-cards-grid" *ngIf="!latestLoading && !error && sensorLatest.length > 0">
+          <div class="sensor-card" *ngFor="let item of sensorLatest; trackBy: trackByDeviceId"
+               [class.online]="getSensorStatus(item) === 'online'"
+               [class.offline]="getSensorStatus(item) === 'offline'"
+               [class.alarm-card]="isAlarmSensor(item)"
+               [class.alarm-triggered]="isAlarmSensor(item) && getAlarmStatusClass(item) === 'triggered'">
+
+            <!-- ═══ 报警传感器卡片 ═══ -->
+            <ng-container *ngIf="isAlarmSensor(item); else frequencyCard">
+              <!-- 卡片头部：图标+名称+状态badge -->
+              <div class="card-header">
+                <div class="card-header-left">
+                  <div class="sensor-icon" [style.background]="getSensorMeta(item.sensor_type).color + '18'" [style.color]="getSensorMeta(item.sensor_type).color">
+                    <i class="pi" [class]="getSensorMeta(item.sensor_type).icon"></i>
+                  </div>
+                  <div class="sensor-title-group">
+                    <span class="sensor-name">{{ item.sensor_type_name || getSensorTypeLabel(item.sensor_type) }}</span>
+                    <span class="sensor-device-id">{{ item.device_id }}</span>
+                  </div>
+                </div>
+                <div class="card-header-right">
+                  <span class="alarm-status-badge" [class]="getAlarmStatusClass(item)">
+                    <i class="pi" [ngClass]="{
+                      'pi-exclamation-triangle': getAlarmStatusClass(item) === 'triggered',
+                      'pi-check-circle': getAlarmStatusClass(item) === 'normal',
+                      'pi-warn': getAlarmStatusClass(item) === 'fault'
+                    }"></i>
+                    <span>{{ getAlarmStatusLabel(item) }}</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- 报警状态展示区（替代 sparkline） -->
+              <div class="alarm-status-area">
+                <div class="alarm-indicator" [class]="getAlarmStatusClass(item)">
+                  <div class="alarm-circle">
+                    <i class="pi" [ngClass]="{
+                      'pi-exclamation-triangle': getAlarmStatusClass(item) === 'triggered',
+                      'pi-check-circle': getAlarmStatusClass(item) === 'normal',
+                      'pi-warn': getAlarmStatusClass(item) === 'fault'
+                    }"></i>
+                  </div>
+                  <span class="alarm-text">{{ getAlarmStatusLabel(item) }}</span>
+                </div>
+                <!-- 附加信息 -->
+                <div class="alarm-extra" *ngIf="item.battery_warning || getAlarmStatusCodeDesc(item)">
+                  <span class="alarm-info-tag" *ngIf="item.battery_warning" pTooltip="电池低电量警告">
+                    <i class="pi pi-battery"></i> 电池警告
+                  </span>
+                  <span class="alarm-info-tag fault-tag" *ngIf="getAlarmStatusCodeDesc(item)" [pTooltip]="getAlarmStatusCodeDesc(item)">
+                    <i class="pi pi-info-circle"></i> {{ getAlarmStatusCodeDesc(item) }}
+                  </span>
+                </div>
+              </div>
+            </ng-container>
+
+            <!-- ═══ 频率传感器卡片（原有布局，不变） ═══ -->
+            <ng-template #frequencyCard>
+              <!-- 卡片头部：图标+名称+数值+状态 -->
+              <div class="card-header">
+                <div class="card-header-left">
+                  <div class="sensor-icon" [style.background]="getSensorMeta(item.sensor_type).color + '18'" [style.color]="getSensorMeta(item.sensor_type).color">
+                    <i class="pi" [class]="getSensorMeta(item.sensor_type).icon"></i>
+                  </div>
+                  <div class="sensor-title-group">
+                    <span class="sensor-name">{{ item.sensor_type_name || item.product_name || getSensorTypeLabel(item.sensor_type) }}</span>
+                    <span class="sensor-device-id">{{ item.device_id }}</span>
+                  </div>
+                </div>
+                <div class="card-header-right">
+                  <span class="header-value">{{ item.final_value != null ? (item.final_value | number:'1.2-2') : '--' }}</span>
+                  <span class="header-unit">{{ item.unit || getSensorMeta(item.sensor_type).defaultUnit }}</span>
+                  <span class="status-badge"
+                        [class.online]="getSensorStatus(item) === 'online'"
+                        [class.offline]="getSensorStatus(item) === 'offline'">
+                    {{ getSensorStatusLabel(item) }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- 卡片中部：迷你趋势图 -->
+              <div class="card-chart-area">
+                <app-sensor-sparkline
+                  *ngIf="getSensorStatus(item) === 'online'"
+                  [data]="getSensorTrendValues(item.device_id)"
+                  [timestamps]="getSensorTrendTimes(item.device_id)"
+                  [unit]="item.unit || getSensorMeta(item.sensor_type).defaultUnit"
+                  [color]="getSensorMeta(item.sensor_type).color"
+                  [sensorType]="item.sensor_type"
+                  [thresholds]="getSensorThresholds(item.sensor_type)">
+                </app-sensor-sparkline>
+              </div>
+            </ng-template>
+
+            <!-- 卡片底部：设备层级 + 相对时间（报警/频率共用） -->
+            <div class="card-footer">
+              <div class="device-hierarchy"
+                   [pTooltip]="getFullHierarchyTip(item)"
+                   tooltipPosition="top">
+                <!-- 集控器：只显示短号（MAC 末段），图标区分 -->
+                <span class="hierarchy-item main-controller" *ngIf="item.main_controller_id"
+                      [pTooltip]="'集控器：' + (item.main_controller_name || '集控器') + ' (' + item.main_controller_id + ')'"
+                      tooltipPosition="top"
+                      [showDelay]="300">
+                  <i class="pi pi-server hierarchy-icon"></i>
+                  <span class="h-num">{{ getShortMainId(item.main_controller_id) }}</span>
+                </span>
+                <span class="hierarchy-arrow" *ngIf="item.main_controller_id && item.sub_controller_id">›</span>
+                <!-- 分控器：只显示分控器短号 -->
+                <span class="hierarchy-item sub-controller" *ngIf="item.sub_controller_id"
+                      [pTooltip]="'分控器：' + (item.sub_controller_name || '分控器') + ' (' + item.sub_controller_id + ')'"
+                      tooltipPosition="top"
+                      [showDelay]="300">
+                  <i class="pi pi-sitemap hierarchy-icon"></i>
+                  <span class="h-num">{{ extractSubControllerNumber(item.sub_controller_id) }}</span>
+                </span>
+                <span class="hierarchy-arrow" *ngIf="item.sub_controller_id">›</span>
+                <!-- 传感器：只显示后缀段（如 _1_f1） -->
+                <span class="hierarchy-item sensor-device"
+                      [pTooltip]="'传感器：' + (item.sensor_type_name || getSensorTypeLabel(item.sensor_type)) + ' (' + item.device_id + ')'"
+                      tooltipPosition="top"
+                      [showDelay]="300">
+                  <i class="pi pi-microchip-ai hierarchy-icon"></i>
+                  <span class="h-num">{{ getSensorShortId(item.device_id) }}</span>
+                </span>
+              </div>
+              <span class="timestamp" [title]="formatTime(item.ts)">{{ formatRelativeTime(item.ts) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 空状态 -->
+        <div *ngIf="!latestLoading && !error && sensorLatest.length === 0" class="state-box empty-state">
+          <i class="pi pi-inbox"></i><p>暂无传感器实时数据</p>
+        </div>
+      </div>
+    </p-tabPanel>
+
+    <!-- Tab 2: 历史趋势 -->
+    <p-tabPanel>
+      <ng-template pTemplate="header">
+        <span class="tab-header"><i class="pi pi-chart-line"></i><span>历史趋势</span></span>
+      </ng-template>
+
+      <div class="tab-content">
+        <!-- ═══ 层级导航：集控器 tabs → 分控器 buttons ═══ -->
+        <div class="hierarchy-nav" *ngIf="historyHierarchy.length > 0">
+          <!-- 集控器 tabs 行 -->
+          <div class="main-controller-tabs">
+            <button
+              type="button"
+              class="main-tab-btn"
+              *ngFor="let node of historyHierarchy; let i = index"
+              [class.active]="selectedMainControllerId === node.mainId"
+              (click)="onMainControllerSelect(node.mainId)"
+              (mouseenter)="showMainTooltip(node, $event)"
+              (mouseleave)="hideTooltip()">
+              <i class="pi pi-server"></i>
+              <span class="tab-label">{{ getMainControllerTabLabel(node) }}</span>
+              <span class="sub-count">{{ node.subs.length }}</span>
+            </button>
+          </div>
+
+          <!-- 分控器 buttons 行 -->
+          <div class="sub-controller-buttons" *ngIf="selectedMainNode">
+            <button
+              type="button"
+              class="sub-btn"
+              *ngFor="let sub of selectedMainNode.subs; let j = index"
+              [class.active]="selectedSubControllerId === sub.subId"
+              (click)="onSubControllerSelect(sub.subId)"
+              (mouseenter)="showSubTooltip(sub, $event)"
+              (mouseleave)="hideTooltip()">
+              <i class="pi pi-sitemap"></i>
+              <span class="tab-label">{{ getSubControllerTabLabel(sub) }}</span>
+              <span class="sensor-count">{{ sub.sensorIds.length }}</span>
+            </button>
+          </div>
+
+          <!-- ═══ 自定义悬浮详情面板 ═══ -->
+          <div class="hover-detail-panel" *ngIf="hoverTooltipVisible"
+               [style.left.px]="hoverTooltipX" [style.top.px]="hoverTooltipY">
+            <!-- 集控器详情 -->
+            <ng-container *ngIf="hoverMainNode">
+              <div class="tooltip-header">
+                <i class="pi pi-server"></i>
+                <span class="tooltip-title">{{ hoverMainNode.mainName }}</span>
+                <span class="tooltip-badge" [ngClass]="getDeviceStatusClass(hoverMainNode.mainDevice)">
+                  {{ getDeviceStatusText(hoverMainNode.mainDevice) }}
+                </span>
+              </div>
+              <div class="tooltip-body">
+                <div class="tooltip-row"><span class="tooltip-label">设备编号</span><span class="tooltip-value mono">{{ hoverMainNode.mainId }}</span></div>
+                <div class="tooltip-row" *ngIf="hoverMainNode.mainDevice?.ip"><span class="tooltip-label">IP 地址</span><span class="tooltip-value mono">{{ hoverMainNode.mainDevice?.ip }}</span></div>
+                <div class="tooltip-row"><span class="tooltip-label">协议</span><span class="tooltip-value">{{ getMainControllerProtocol(hoverMainNode) }}</span></div>
+                <div class="tooltip-row"><span class="tooltip-label">分控器</span><span class="tooltip-value">{{ hoverMainNode.subs.length }} 台</span></div>
+                <div class="tooltip-row"><span class="tooltip-label">传感器</span><span class="tooltip-value">{{ getMainControllerSensorCount(hoverMainNode) }} 台</span></div>
+                <div class="tooltip-row" *ngIf="hoverMainNode.mainDevice?.last_heartbeat"><span class="tooltip-label">最后心跳</span><span class="tooltip-value">{{ hoverMainNode.mainDevice?.last_heartbeat }}</span></div>
+              </div>
+            </ng-container>
+            <!-- 分控器详情 -->
+            <ng-container *ngIf="hoverSubNode">
+              <div class="tooltip-header">
+                <i class="pi pi-sitemap"></i>
+                <span class="tooltip-title">{{ hoverSubNode.subName }}</span>
+                <span class="tooltip-badge" [ngClass]="getDeviceStatusClass(hoverSubNode.subDevice)">
+                  {{ getDeviceStatusText(hoverSubNode.subDevice) }}
+                </span>
+              </div>
+              <div class="tooltip-body">
+                <div class="tooltip-row"><span class="tooltip-label">设备编号</span><span class="tooltip-value mono">{{ hoverSubNode.subId }}</span></div>
+                <div class="tooltip-row" *ngIf="hoverSubNode.subDevice?.ip"><span class="tooltip-label">IP 地址</span><span class="tooltip-value mono">{{ hoverSubNode.subDevice?.ip }}</span></div>
+                <div class="tooltip-row"><span class="tooltip-label">协议</span><span class="tooltip-value">{{ getSubControllerProtocol(hoverSubNode) }}</span></div>
+                <div class="tooltip-row"><span class="tooltip-label">传感器</span><span class="tooltip-value">{{ hoverSubNode.sensorIds.length }} 台</span></div>
+                <div class="tooltip-row" *ngIf="hoverSubNode.subDevice?.last_heartbeat"><span class="tooltip-label">最后心跳</span><span class="tooltip-value">{{ hoverSubNode.subDevice?.last_heartbeat }}</span></div>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+
+        <!-- 空状态：无层级数据 -->
+        <div *ngIf="historyHierarchy.length === 0 && !deviceListLoading" class="state-box empty-state inline">
+          <i class="pi pi-inbox"></i><p>暂无设备层级数据</p>
+        </div>
+
+        <!-- 工具栏：传感器类型 + 时间范围 + 查询/导出 -->
+        <div class="filter-bar" *ngIf="historyHierarchy.length > 0">
+          <!-- 传感器类型：分段按钮组 -->
+          <div class="type-selector-group">
+            <button
+              type="button"
+              class="type-btn"
+              [class.active]="sensorType === null"
+              (click)="onSensorTypeSelect(null)">
+              <i class="pi pi-th-large"></i>
+              <span>全部</span>
+            </button>
+            <button
+              *ngFor="let opt of sensorTypeButtonOptions"
+              type="button"
+              class="type-btn"
+              [class.active]="sensorType === opt.value"
+              [style.--type-color]="opt.color"
+              (click)="onSensorTypeSelect(opt.value)">
+              <i class="pi" [class]="opt.icon"></i>
+              <span>{{ opt.label }}</span>
+            </button>
+          </div>
+
+          <!-- 快捷时间区间 -->
+          <div class="quick-range-group">
+            <button
+              *ngFor="let r of quickRanges"
+              type="button"
+              class="quick-range-btn"
+              [class.active]="activeRange === r.key"
+              (click)="onQuickRange(r.key)">
+              {{ r.label }}
+            </button>
+          </div>
+
+          <p-datepicker [(ngModel)]="dateRange" selectionMode="range" [showTime]="true"
+                        hourFormat="24" dateFormat="yy-mm-dd" styleClass="filter-datepicker"
+                        [showIcon]="true"
+                        placeholder="选择时间范围" />
+          <p-button label="查询" icon="pi pi-search" [loading]="sensorLoading"
+                    (onClick)="querySensors()" />
+          <p-button label="导出CSV" icon="pi pi-download" severity="secondary"
+                    (onClick)="exportData('sensor_samples')" [disabled]="sensorPoints.length === 0" />
+        </div>
+
+        <div *ngIf="sensorLoading" class="state-box loading-state">
+          <i class="pi pi-spin pi-spinner"></i><p>查询中...</p>
+        </div>
+
+        <!-- ═══ 历史趋势：传感器画像卡片网格 ═══ -->
+        <div class="history-stats-summary" *ngIf="!sensorLoading && historyCards.length > 0">
+          <span class="summary-tag"><i class="pi pi-chart-line"></i> {{ historyCards.length }} 台传感器</span>
+          <span class="summary-tag"><i class="pi pi-database"></i> {{ sensorPoints.length }} 个数据点</span>
+        </div>
+
+        <div class="history-cards-grid" *ngIf="!sensorLoading && historyCards.length > 0">
+          <div class="profile-card" *ngFor="let card of historyCards; trackBy: trackByHistoryCard"
+               [style.border-left-color]="card.color">
+
+            <!-- 卡片头部：类型徽章 + 设备ID + 最新值 -->
+            <div class="profile-card-header">
+              <div class="profile-card-left">
+                <span class="type-badge" [style.background]="card.color + '16'" [style.color]="card.color">
+                  <i class="pi" [class]="card.icon"></i>
+                  {{ card.typeName }}
+                </span>
+                <span class="profile-device-id" title="{{ card.deviceId }}">#{{ getSensorShortId(card.deviceId) }}</span>
+              </div>
+              <div class="profile-card-right">
+                <span class="profile-latest" *ngIf="isBooleanSensor(card.sensorType)">{{ formatBoolValue(card.latest) }}</span>
+                <span class="profile-latest" *ngIf="!isBooleanSensor(card.sensorType)">{{ card.latest | number:'1.2-2' }}</span>
+                <span class="profile-unit">{{ card.unit }}</span>
+              </div>
+            </div>
+
+            <!-- 趋势图 -->
+            <div class="profile-chart-area">
+              <app-sensor-sparkline
+                [data]="card.values"
+                [timestamps]="card.timestamps"
+                [unit]="card.unit"
+                [color]="card.color"
+                [sensorType]="card.sensorType"
+                [statusCodes]="card.statusCodes"
+                [thresholds]="getSensorThresholds(card.sensorType)">
+              </app-sensor-sparkline>
+            </div>
+
+            <!-- 统计行 -->
+            <div class="profile-stats-row">
+              <!-- 布尔型传感器：触发次数 + 开启率 + 采样 -->
+              <ng-container *ngIf="isBooleanSensor(card.sensorType); else analogStats">
+                <div class="profile-stat">
+                  <span class="profile-stat-label">触发次数</span>
+                  <span class="profile-stat-value">{{ getBoolTriggerCount(card) }}</span>
+                </div>
+                <div class="profile-stat">
+                  <span class="profile-stat-label">触发率</span>
+                  <span class="profile-stat-value">{{ (card.avg * 100) | number:'1.0-1' }}%</span>
+                </div>
+                <div class="profile-stat">
+                  <span class="profile-stat-label">采样</span>
+                  <span class="profile-stat-value">{{ card.total }}</span>
+                </div>
+              </ng-container>
+              <!-- 模拟量传感器：最小 + 最大 + 均值 + 采样 -->
+              <ng-template #analogStats>
+                <div class="profile-stat">
+                  <span class="profile-stat-label">最小</span>
+                  <span class="profile-stat-value">{{ card.min | number:'1.2-2' }}</span>
+                </div>
+                <div class="profile-stat">
+                  <span class="profile-stat-label">最大</span>
+                  <span class="profile-stat-value">{{ card.max | number:'1.2-2' }}</span>
+                </div>
+                <div class="profile-stat">
+                  <span class="profile-stat-label">均值</span>
+                  <span class="profile-stat-value">{{ card.avg | number:'1.2-2' }}</span>
+                </div>
+                <div class="profile-stat">
+                  <span class="profile-stat-label">采样</span>
+                  <span class="profile-stat-value">{{ card.total }}</span>
+                </div>
+              </ng-template>
+            </div>
+
+            <!-- 底部：层级路径 + 时间范围 -->
+            <div class="profile-card-footer">
+              <div class="device-hierarchy">
+                <span class="hierarchy-item" *ngIf="sensorHierarchyMap[card.deviceId]?.main && sensorHierarchyMap[card.deviceId].main !== '-'">
+                  <i class="pi pi-server hierarchy-icon"></i>
+                  <span class="h-name" title="{{ sensorHierarchyMap[card.deviceId].main }}">{{ sensorHierarchyMap[card.deviceId].main }}</span>
+                </span>
+                <span class="hierarchy-arrow" *ngIf="sensorHierarchyMap[card.deviceId]?.main && sensorHierarchyMap[card.deviceId].main !== '-' && sensorHierarchyMap[card.deviceId]?.sub && sensorHierarchyMap[card.deviceId].sub !== '-'">›</span>
+                <span class="hierarchy-item" *ngIf="sensorHierarchyMap[card.deviceId]?.sub && sensorHierarchyMap[card.deviceId].sub !== '-'">
+                  <i class="pi pi-sitemap hierarchy-icon"></i>
+                  <span class="h-name" title="{{ sensorHierarchyMap[card.deviceId].sub }}">{{ sensorHierarchyMap[card.deviceId].sub }}</span>
+                </span>
+                <span class="hierarchy-arrow" *ngIf="sensorHierarchyMap[card.deviceId]?.sub && sensorHierarchyMap[card.deviceId].sub !== '-'">›</span>
+                <span class="hierarchy-item">
+                  <i class="pi pi-microchip-ai hierarchy-icon"></i>
+                  <span class="h-num" title="{{ card.deviceId }}">{{ getSensorShortId(card.deviceId) }}</span>
+                </span>
+              </div>
+              <span class="profile-timestamp" *ngIf="card.timestamps.length > 0">
+                {{ formatTime(card.timestamps[0]) }} — {{ formatTime(card.timestamps[card.timestamps.length - 1]) }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="!sensorLoading && historyCards.length === 0" class="state-box empty-state">
+          <i class="pi pi-chart-line"></i><p>请选择分控器查看传感器历史画像</p>
+        </div>
+      </div>
+    </p-tabPanel>
+
+    <!-- Tab 3: 设备事件 -->
+    <p-tabPanel>
+      <ng-template pTemplate="header">
+        <span class="tab-header"><i class="pi pi-bell"></i><span>设备事件</span></span>
+      </ng-template>
+
+      <div class="tab-content">
+        <!-- 事件类型分段按钮组 -->
+        <div class="filter-bar">
+          <div class="type-selector-group">
+            <button type="button" class="type-btn" [class.active]="eventType === null"
+                    (click)="eventType = null">
+              <i class="pi pi-th-large"></i><span>全部</span>
+            </button>
+            <button type="button" class="type-btn" [class.active]="eventType === 'alarm_trigger'"
+                    (click)="eventType = 'alarm_trigger'" style="--type-color: #ef4444">
+              <i class="pi pi-exclamation-triangle"></i><span>报警</span>
+            </button>
+            <button type="button" class="type-btn" [class.active]="eventType === 'fault'"
+                    (click)="eventType = 'fault'" style="--type-color: #ef4444">
+              <i class="pi pi-times-circle"></i><span>故障</span>
+            </button>
+            <button type="button" class="type-btn" [class.active]="eventType === 'offline'"
+                    (click)="eventType = 'offline'" style="--type-color: #f59e0b">
+              <i class="pi pi-wifi"></i><span>离线</span>
+            </button>
+            <button type="button" class="type-btn" [class.active]="eventType === 'online'"
+                    (click)="eventType = 'online'" style="--type-color: #22c55e">
+              <i class="pi pi-check-circle"></i><span>上线</span>
+            </button>
+          </div>
+
+          <!-- 快捷时间 -->
+          <div class="quick-range-group">
+            <button *ngFor="let r of quickRanges" type="button" class="quick-range-btn"
+                    [class.active]="activeRange === r.key" (click)="onQuickRange(r.key)">
+              {{ r.label }}
+            </button>
+          </div>
+
+          <input pInputText [(ngModel)]="eventDeviceId" placeholder="设备ID" class="filter-input" style="width:160px" />
+          <p-datepicker [(ngModel)]="dateRange" selectionMode="range" [showTime]="true"
+                        hourFormat="24" dateFormat="yy-mm-dd" styleClass="filter-datepicker"
+                        [showIcon]="true" placeholder="选择时间范围" />
+          <p-button label="查询" icon="pi pi-search" [loading]="eventLoading"
+                    (onClick)="queryEvents()" />
+          <p-button label="导出" icon="pi pi-download" severity="secondary"
+                    (onClick)="exportData('device_events')" [disabled]="events.length === 0" />
+        </div>
+
+        <!-- 事件统计摘要 -->
+        <div class="event-stats-bar" *ngIf="events.length > 0">
+          <p-tag [value]="'共 ' + (eventTotal > 0 ? eventTotal : events.length) + ' 条'" severity="info" />
+          <p-tag [value]="'报警 ' + eventStats.alarm" severity="danger" *ngIf="eventStats.alarm > 0" />
+          <p-tag [value]="'故障 ' + eventStats.fault" severity="danger" *ngIf="eventStats.fault > 0" />
+          <p-tag [value]="'离线 ' + eventStats.offline" severity="warn" *ngIf="eventStats.offline > 0" />
+          <p-tag [value]="'上线 ' + eventStats.online" severity="success" *ngIf="eventStats.online > 0" />
+        </div>
+
+        <!-- 时间分布柱状图 -->
+        <div class="event-chart-box" *ngIf="eventTimeBuckets.length > 0 && !eventLoading">
+          <div class="event-chart-title">事件时间分布</div>
+          <div class="event-chart-bars">
+            @for (bucket of eventTimeBuckets; track bucket.label) {
+              <div class="event-bar-col" [pTooltip]="bucket.label + ': ' + bucket.count + ' 条'">
+                <div class="event-bar" [style.height.%]="(bucket.count / eventChartMax) * 100"
+                     [class.has-data]="bucket.count > 0"></div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div *ngIf="eventLoading" class="state-box loading-state">
+          <i class="pi pi-spin pi-spinner"></i><p>查询中...</p>
+        </div>
+
+        <!-- 查询失败提示 -->
+        <div *ngIf="eventError" class="state-box error-state">
+          <i class="pi pi-exclamation-triangle"></i>
+          <p>{{ eventError }}</p>
+          <p-button label="重试" icon="pi pi-refresh" severity="danger" size="small"
+                    [loading]="eventLoading" (onClick)="queryEvents()" />
+        </div>
+
+        <!-- 时间线事件列表 -->
+        <p-table [value]="events" [paginator]="true" [rows]="20" [loading]="eventLoading"
+                 styleClass="data-table" responsiveLayout="scroll"
+                 *ngIf="!eventLoading && events.length > 0">
+          <ng-template pTemplate="header">
+            <tr><th>时间</th><th>设备</th><th>事件类型</th><th>级别</th><th>原因 / 变化</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-event>
+            <tr>
+              <td class="mono" style="white-space:nowrap">{{ formatTime(event.ts) }}</td>
+              <td style="font-size:12px" [title]="event.device_id">{{ getDeviceHierarchyLabel(event.device_id) }}</td>
+              <td><p-tag [value]="getEventLabel(event.event_type)"
+                         [severity]="getEventTypeSeverity(event.event_type)" /></td>
+              <td><p-tag [value]="event.event_level" [severity]="getEventLevelSeverity(event.event_level)" /></td>
+              <td style="font-size:12px">
+                <span *ngIf="event.reason">{{ event.reason }}</span>
+                <span class="mono" style="color:#64748b;margin-left:6px" *ngIf="event.old_value || event.new_value">
+                  <span *ngIf="event.old_value">{{ event.old_value }}</span>
+                  <span *ngIf="event.old_value && event.new_value"> → </span>
+                  <span *ngIf="event.new_value">{{ event.new_value }}</span>
+                </span>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+
+        <div class="state-box empty-state" *ngIf="!eventLoading && !eventError && events.length === 0">
+          <i class="pi pi-inbox"></i><p>暂无事件数据，请查询后查看</p>
+        </div>
+      </div>
+    </p-tabPanel>
+
+    <!-- Tab 4: 系统事件 -->
+    <p-tabPanel>
+      <ng-template pTemplate="header">
+        <span class="tab-header"><i class="pi pi-server"></i><span>系统事件</span></span>
+      </ng-template>
+
+      <div class="tab-content">
+        <div class="filter-bar">
+          <div class="type-selector-group">
+            <button type="button" class="type-btn" [class.active]="systemLevel === null"
+                    (click)="systemLevel = null">
+              <i class="pi pi-th-large"></i><span>全部</span>
+            </button>
+            <button type="button" class="type-btn" [class.active]="systemLevel === 'info'"
+                    (click)="systemLevel = 'info'" style="--type-color: #3b82f6">
+              <i class="pi pi-info-circle"></i><span>信息</span>
+            </button>
+            <button type="button" class="type-btn" [class.active]="systemLevel === 'warn'"
+                    (click)="systemLevel = 'warn'" style="--type-color: #f59e0b">
+              <i class="pi pi-exclamation-triangle"></i><span>警告</span>
+            </button>
+            <button type="button" class="type-btn" [class.active]="systemLevel === 'error'"
+                    (click)="systemLevel = 'error'" style="--type-color: #ef4444">
+              <i class="pi pi-times-circle"></i><span>错误</span>
+            </button>
+          </div>
+
+          <div class="quick-range-group">
+            <button *ngFor="let r of quickRanges" type="button" class="quick-range-btn"
+                    [class.active]="activeRange === r.key" (click)="onQuickRange(r.key)">
+              {{ r.label }}
+            </button>
+          </div>
+
+          <input pInputText [(ngModel)]="systemDeviceId" placeholder="设备ID（可选）" class="filter-input" style="width:160px" />
+          <p-datepicker [(ngModel)]="dateRange" selectionMode="range" [showTime]="true"
+                        hourFormat="24" dateFormat="yy-mm-dd" styleClass="filter-datepicker"
+                        [showIcon]="true" placeholder="选择时间范围" />
+          <p-button label="查询" icon="pi pi-search" [loading]="systemLoading"
+                    (onClick)="querySystemHistory()" />
+          <p-button label="导出" icon="pi pi-download" severity="secondary"
+                    (onClick)="exportData('system_events')" [disabled]="systemEvents.length === 0" />
+        </div>
+
+        <!-- 时间分布柱状图 -->
+        <div class="event-chart-box" *ngIf="systemEventTimeBuckets.length > 0 && !systemLoading">
+          <div class="event-chart-title">系统事件时间分布</div>
+          <div class="event-chart-bars">
+            @for (bucket of systemEventTimeBuckets; track bucket.label) {
+              <div class="event-bar-col" [pTooltip]="bucket.label + ': ' + bucket.count + ' 条'">
+                <div class="event-bar" [style.height.%]="(bucket.count / systemEventChartMax) * 100"
+                     [class.has-data]="bucket.count > 0"></div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div *ngIf="systemLoading" class="state-box loading-state">
+          <i class="pi pi-spin pi-spinner"></i><p>查询中...</p>
+        </div>
+
+        <!-- 系统事件统计 -->
+        <div class="event-stats-bar" *ngIf="systemEvents.length > 0">
+          <p-tag [value]="'共 ' + (systemEventTotal > 0 ? systemEventTotal : systemEvents.length) + ' 条'" severity="info" />
+        </div>
+
+        <!-- 查询失败提示 -->
+        <div *ngIf="systemEventError" class="state-box error-state">
+          <i class="pi pi-exclamation-triangle"></i>
+          <p>{{ systemEventError }}</p>
+          <p-button label="重试" icon="pi pi-refresh" severity="danger" size="small"
+                    [loading]="systemLoading" (onClick)="querySystemHistory()" />
+        </div>
+
+        <!-- 系统事件表格 -->
+        <p-table [value]="systemEvents" [paginator]="true" [rows]="20" [loading]="systemLoading"
+                 styleClass="data-table" responsiveLayout="scroll" *ngIf="!systemLoading && systemEvents.length > 0">
+          <ng-template pTemplate="header">
+            <tr><th>时间</th><th>模块</th><th>事件类型</th><th>级别</th><th>消息</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-sys>
+            <tr>
+              <td class="mono" style="white-space:nowrap">{{ formatTime(sys.ts) }}</td>
+              <td style="font-size:12px">{{ sys.module || '-' }}</td>
+              <td><p-tag [value]="getEventLabel(sys.event_type)"
+                         [severity]="getEventTypeSeverity(sys.event_type)" /></td>
+              <td><p-tag [value]="sys.event_level || 'info'"
+                         [severity]="getEventLevelSeverity(sys.event_level || 'info')" /></td>
+              <td style="font-size:12px">{{ sys.message || '-' }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+
+        <div class="state-box empty-state" *ngIf="!systemLoading && !systemEventError && systemEvents.length === 0">
+          <i class="pi pi-inbox"></i><p>暂无系统事件，请查询后查看</p>
+        </div>
+      </div>
+    </p-tabPanel>
+  </p-tabView>
+
+  <!-- 采集配置编辑 Drawer -->
+  <p-drawer [(visible)]="showCollectionConfigDialog" position="right" [style]="{ width: '480px' }"
+            styleClass="config-drawer">
+    <ng-template pTemplate="header">
+      <div class="drawer-header">
+        <i class="pi" [class.pi-plus-circle]="!editingConfig?.id" [class.pi-pencil]="editingConfig?.id"></i>
+        <span>{{ editingConfig?.id ? '编辑采集配置' : '新增采集配置' }}</span>
+      </div>
+    </ng-template>
+
+    <div class="config-form" *ngIf="editingConfig">
+      <div class="form-field">
+        <label>协议实例 <span class="required">*</span></label>
+        <p-select [(ngModel)]="editingConfig.protocol_instance_code" [options]="protocolInstanceOptions"
+                  optionLabel="label" optionValue="value" placeholder="选择协议实例"
+                  styleClass="form-select" [filter]="true" filterBy="label,value"
+                  (onChange)="onProtocolInstanceChange($event)" />
+        <small class="form-hint">"default"为全局默认配置，对所有协议实例生效</small>
+      </div>
+      <div class="form-field">
+        <label>目标集控器</label>
+        <p-select [(ngModel)]="editingConfig.device_id" [options]="deviceIdOptions"
+                  optionLabel="label" optionValue="value" placeholder="留空=该协议下所有集控器"
+                  styleClass="form-select" [showClear]="true" [filter]="true" filterBy="label,value"
+                  [disabled]="deviceListLoading" />
+        <small class="form-hint" *ngIf="!deviceListLoading">采集命令(0x061d)发送给集控器，留空表示该协议实例下所有集控器使用此间隔</small>
+        <small class="form-hint" *ngIf="deviceListLoading" style="color: var(--warning-color);">
+          <i class="pi pi-spin pi-spinner" style="margin-right: 4px;"></i>集控器列表加载中...
+        </small>
+      </div>
+      <div class="form-field">
+        <label>传感器类型</label>
+        <p-select [(ngModel)]="editingConfig.sensor_type" [options]="configSensorTypeOptions"
+                  optionLabel="label" optionValue="value" placeholder="所有类型"
+                  styleClass="form-select" [showClear]="true" />
+        <small class="form-hint">指定类型则只对该类型传感器生效（用于过滤数据入库，不影响采集间隔）</small>
+      </div>
+      <div class="form-field">
+        <label>采集间隔（秒） <span class="required">*</span></label>
+        <p-inputNumber [(ngModel)]="editingConfig.check_interval_seconds" [min]="5" [max]="86400"
+                       placeholder="如：90" [showButtons]="true" [step]="5" styleClass="form-inputnumber" />
+        <small class="form-hint">采集器按此间隔发送采集命令（5-86400秒）</small>
+      </div>
+      <div class="form-field form-field-inline">
+        <label>启用状态</label>
+        <p-toggleswitch [(ngModel)]="editingConfig.enabled" />
+        <small class="form-hint">停用后该配置不生效，采集器将跳过本轮采集</small>
+      </div>
+      <div class="form-field">
+        <label>备注</label>
+        <input pInputText [(ngModel)]="editingConfig.extra_config" placeholder="可选，如：关键设备需高频采集" />
+        <small class="form-hint">配置备注说明，方便管理</small>
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <div class="drawer-footer">
+        <p-button label="取消" icon="pi pi-times" [text]="true" (onClick)="closeConfigDialog()" />
+        <p-button label="保存" icon="pi pi-check" [loading]="configSaving"
+                  (onClick)="saveCollectionConfig()" />
+      </div>
+    </ng-template>
+  </p-drawer>
+</div>

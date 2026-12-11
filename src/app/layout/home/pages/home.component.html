@@ -1,0 +1,19 @@
+<div class="home-container">
+  <app-header 
+    (drawerToggle)="toggleDrawer()"
+    [pageTitle]="currentPageTitle"
+    [pageIcon]="currentPageIcon">
+  </app-header>
+  
+  <div class="main-content">
+    <router-outlet></router-outlet>
+  </div>
+  
+  <app-footer></app-footer>
+  
+  <app-sidebar
+    [visible]="drawerVisible"
+    (visibleChange)="onDrawerVisibleChange($event)"
+    (menuSelected)="onMenuSelected($event)">
+  </app-sidebar>
+</div>

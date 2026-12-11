@@ -1,0 +1,201 @@
+<div class="protocol-detail" *ngIf="protocol">
+  <p-card>
+    <ng-template pTemplate="header">
+      <div class="detail-header">
+        <h2 class="detail-title">{{ protocol.instanceName }}</h2>
+        <p-tag [value]="getRuntimeStateText()" [severity]="getRuntimeStateSeverity()" />
+      </div>
+    </ng-template>
+
+    <ng-template pTemplate="content">
+      <p-tabs value="0">
+        <p-tablist>
+          <p-tab value="0">基本信息</p-tab>
+          <p-tab value="1">网络配置</p-tab>
+          <p-tab value="2">运行信息</p-tab>
+          <p-tab value="3">配置信息</p-tab>
+        </p-tablist>
+        <p-tabpanels>
+          <!-- 基本信息 -->
+          <p-tabpanel value="0">
+            <div class="info-cards-grid">
+              <div class="info-card">
+                <div class="card-icon">
+                  <i class="pi pi-code"></i>
+                </div>
+                <div class="card-content">
+                  <span class="card-label">协议代码</span>
+                  <span class="card-value">{{ protocol.protocolCode }}</span>
+                </div>
+              </div>
+
+              <div class="info-card">
+                <div class="card-icon">
+                  <i class="pi pi-hashtag"></i>
+                </div>
+                <div class="card-content">
+                  <span class="card-label">实例代码</span>
+                  <span class="card-value">{{ protocol.instanceCode }}</span>
+                </div>
+              </div>
+
+              <div class="info-card">
+                <div class="card-icon">
+                  <i class="pi pi-tag"></i>
+                </div>
+                <div class="card-content">
+                  <span class="card-label">实例名称</span>
+                  <span class="card-value">{{ protocol.instanceName }}</span>
+                </div>
+              </div>
+
+              <div class="info-card">
+                <div class="card-icon">
+                  <i class="pi pi-play-circle"></i>
+                </div>
+                <div class="card-content">
+                  <span class="card-label">运行状态</span>
+                  <p-tag [value]="getRuntimeStateText()" [severity]="getRuntimeStateSeverity()" />
+                </div>
+              </div>
+
+              <div class="info-card">
+                <div class="card-icon">
+                  <i class="pi pi-flag"></i>
+                </div>
+                <div class="card-content">
+                  <span class="card-label">期望状态</span>
+                  <span class="card-value">{{ getDesiredStateText() }}</span>
+                </div>
+              </div>
+            </div>
+          </p-tabpanel>
+
+          <!-- 网络配置 -->
+          <p-tabpanel value="1">
+            <div class="info-cards-grid">
+              <div class="info-card">
+                <div class="card-icon">
+                  <i class="pi pi-globe"></i>
+                </div>
+                <div class="card-content">
+                  <span class="card-label">连接地址</span>
+                  <span class="card-value">{{ protocol.host }}</span>
+                </div>
+              </div>
+
+              <div class="info-card">
+                <div class="card-icon">
+                  <i class="pi pi-server"></i>
+                </div>
+                <div class="card-content">
+                  <span class="card-label">连接端口</span>
+                  <span class="card-value">{{ protocol.port }}</span>
+                </div>
+              </div>
+
+              <div class="info-card">
+                <div class="card-icon">
+                  <i class="pi pi-id-card"></i>
+                </div>
+                <div class="card-content">
+                  <span class="card-label">运行时ID</span>
+                  <span class="card-value text-truncate" [title]="protocol.runtimeId || '-'">
+                    {{ protocol.runtimeId || '-' }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="info-card">
+                <div class="card-icon">
+                  <i class="pi pi-server"></i>
+                </div>
+                <div class="card-content">
+                  <span class="card-label">节点ID</span>
+                  <span class="card-value">{{ protocol.nodeId }}</span>
+                </div>
+              </div>
+            </div>
+          </p-tabpanel>
+
+          <!-- 运行信息 -->
+          <p-tabpanel value="2">
+            <div class="info-cards-grid">
+              <div class="info-card">
+                <div class="card-icon">
+                  <i class="pi pi-cog"></i>
+                </div>
+                <div class="card-content">
+                  <span class="card-label">控制版本</span>
+                  <span class="card-value">{{ protocol.controlVersion }}</span>
+                </div>
+              </div>
+
+              <div class="info-card">
+                <div class="card-icon">
+                  <i class="pi pi-exclamation-triangle"></i>
+                </div>
+                <div class="card-content">
+                  <span class="card-label">错误次数</span>
+                  <p-tag [value]="protocol.errorCount.toString()" [severity]="protocol.errorCount > 0 ? 'danger' : 'success'" />
+                </div>
+              </div>
+
+              <div class="info-card">
+                <div class="card-icon">
+                  <i class="pi pi-heart"></i>
+                </div>
+                <div class="card-content">
+                  <span class="card-label">最后心跳</span>
+                  <span class="card-value">{{ formatTimestamp(protocol.lastHeartbeat) }}</span>
+                </div>
+              </div>
+
+              <div class="info-card">
+                <div class="card-icon">
+                  <i class="pi pi-exclamation-circle"></i>
+                </div>
+                <div class="card-content">
+                  <span class="card-label">最后错误</span>
+                  <span class="card-value text-truncate" [title]="protocol.lastError || '-'">
+                    {{ protocol.lastError || '-' }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="info-card">
+                <div class="card-icon">
+                  <i class="pi pi-link"></i>
+                </div>
+                <div class="card-content">
+                  <span class="card-label">连接类型</span>
+                  <span class="card-value">{{ protocol.role }}</span>
+                </div>
+              </div>
+            </div>
+          </p-tabpanel>
+
+          <!-- 配置信息 -->
+          <p-tabpanel value="3">
+            <div class="config-card">
+              <div class="config-header">
+                <div class="config-icon">
+                  <i class="pi pi-code"></i>
+                </div>
+                <h4 class="config-title">协议配置</h4>
+              </div>
+              <div class="config-display" [style.height]="editorHeight">
+                <ngx-monaco-editor 
+                  class="json-editor"
+                  [options]="editorOptions"
+                  [(ngModel)]="formattedConfig"
+                  (onInit)="onEditorInit($event)">
+                </ngx-monaco-editor>
+              </div>
+            </div>
+          </p-tabpanel>
+        </p-tabpanels>
+      </p-tabs>
+    </ng-template>
+  </p-card>
+</div>

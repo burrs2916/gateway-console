@@ -1,0 +1,9 @@
+/**
+ * 表单验证常量
+ */
+export const VALIDATION = {
+  MIN_PASSWORD_LENGTH: 6,
+  MAX_PASSWORD_LENGTH: 20,
+  MIN_USERNAME_LENGTH: 3,
+  MAX_USERNAME_LENGTH: 20
+} as const;

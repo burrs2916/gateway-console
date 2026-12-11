@@ -1,0 +1,710 @@
+/* ============================================
+   主题相关样式
+   ============================================ */
+
+@use './mixins' as *;
+
+/* ============================================
+   PrimeNG 主题自定义
+   ============================================ */
+
+/* PrimeNG 组件主题覆盖 */
+.p-component {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+}
+
+/* ============================================
+   按钮主题
+   ============================================ */
+
+.p-button {
+  @include button-base;
+  font-weight: var(--font-weight-medium);
+  
+  // 禁用所有涟漪效果
+  &::before,
+  &::after,
+  .p-ripple {
+    display: none !important;
+  }
+  
+  // 禁用PrimeNG的ripple效果
+  .p-ink {
+    display: none !important;
+  }
+
+  // 默认按钮（无 severity）使用主色调，覆盖 PrimeNG 默认绿色
+  &:not(.p-button-text):not(.p-button-outlined):not(.p-button-link):not(.p-button-secondary):not(.p-button-success):not(.p-button-warning):not(.p-button-danger):not(.p-button-info) {
+    background-color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    color: var(--primary-text-color) !important;
+    box-shadow: none !important;
+
+    &:hover {
+      background-color: var(--primary-hover-color) !important;
+      border-color: var(--primary-hover-color) !important;
+    }
+
+    &:active {
+      background-color: var(--primary-active-color) !important;
+      border-color: var(--primary-active-color) !important;
+    }
+  }
+  
+  &.p-button-primary {
+    background-color: #1e3f66 !important;
+    border-color: #1e3f66 !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+    
+    &:hover {
+      background-color: #2a5688 !important;
+      border-color: #2a5688 !important;
+      box-shadow: none !important;
+    }
+    
+    &:active {
+      background-color: #163a5e !important;
+      border-color: #163a5e !important;
+      box-shadow: none !important;
+    }
+  }
+  
+  &.p-button-secondary {
+    background-color: var(--secondary-color) !important;
+    border-color: var(--secondary-color) !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+    
+    &:hover {
+      background-color: var(--secondary-hover-color) !important;
+      border-color: var(--secondary-hover-color) !important;
+      box-shadow: none !important;
+    }
+  }
+  
+  &.p-button-success {
+    background-color: var(--success-color) !important;
+    border-color: var(--success-color) !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+    
+    &:hover {
+      background-color: var(--success-hover-color) !important;
+      border-color: var(--success-hover-color) !important;
+      box-shadow: none !important;
+    }
+  }
+  
+  &.p-button-warning {
+    background-color: var(--warning-color) !important;
+    border-color: var(--warning-color) !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+    
+    &:hover {
+      background-color: var(--warning-hover-color) !important;
+      border-color: var(--warning-hover-color) !important;
+      box-shadow: none !important;
+    }
+  }
+  
+  &.p-button-danger {
+    background-color: var(--danger-color) !important;
+    border-color: var(--danger-color) !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+    
+    &:hover {
+      background-color: var(--danger-hover-color) !important;
+      border-color: var(--danger-hover-color) !important;
+      box-shadow: none !important;
+    }
+  }
+  
+  &.p-button-info {
+    background-color: var(--info-color) !important;
+    border-color: var(--info-color) !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+    
+    &:hover {
+      background-color: var(--info-hover-color) !important;
+      border-color: var(--info-hover-color) !important;
+      box-shadow: none !important;
+    }
+  }
+  
+  // 确保所有按钮都没有额外的视觉效果
+  &:not(.p-button-text):not(.p-button-outlined):not(.p-button-link) {
+    box-shadow: none !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* ============================================
+   输入框主题
+   ============================================ */
+
+.p-inputtext {
+  @include input-base;
+  
+  &.p-filled {
+    background-color: var(--surface-section);
+  }
+  
+  &:enabled:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(30, 63, 102, 0.2);
+  }
+  
+  &:disabled {
+    background-color: var(--surface-hover);
+    opacity: 0.6;
+  }
+}
+
+.p-inputwrapper {
+  &.p-inputwrapper-filled {
+    .p-inputtext {
+      background-color: var(--surface-section);
+    }
+  }
+}
+
+/* ============================================
+   卡片主题
+   ============================================ */
+
+.p-card {
+  @include card-base;
+  background-color: var(--surface-card);
+  color: var(--text-color);
+  
+  .p-card-header {
+    padding: var(--spacing-md);
+    border-bottom: 1px solid var(--border-color);
+  }
+  
+  .p-card-body {
+    padding: var(--spacing-md);
+  }
+  
+  .p-card-title {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-color);
+    margin-bottom: var(--spacing-sm);
+  }
+  
+  .p-card-subtitle {
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary-color);
+    margin-bottom: var(--spacing-base);
+  }
+}
+
+/* ============================================
+   表格主题
+   ============================================ */
+
+.p-datatable {
+  .p-datatable-header {
+    background-color: var(--surface-section);
+    border: 1px solid var(--border-color);
+    border-bottom: none;
+    padding: var(--spacing-base);
+    color: var(--text-color);
+    font-weight: var(--font-weight-semibold);
+  }
+  
+  .p-datatable-thead > tr > th {
+    background-color: var(--surface-hover);
+    color: var(--text-color);
+    font-weight: var(--font-weight-semibold);
+    border: 1px solid var(--border-color);
+    padding: var(--spacing-base);
+    text-align: left;
+  }
+  
+  .p-datatable-tbody > tr {
+    background-color: var(--surface-section);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    
+    &:hover {
+      background-color: var(--surface-hover);
+    }
+    
+    &.p-datatable-row-selected {
+      background-color: rgba(30, 63, 102, 0.1);
+    }
+    
+    > td {
+      padding: var(--spacing-base);
+      border: 1px solid var(--border-color);
+    }
+  }
+  
+  .p-datatable-tfoot > tr > td {
+    background-color: var(--surface-hover);
+    color: var(--text-color);
+    font-weight: var(--font-weight-semibold);
+    border: 1px solid var(--border-color);
+    padding: var(--spacing-base);
+  }
+}
+
+/* ============================================
+   对话框主题
+   ============================================ */
+
+.p-dialog {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-color);
+  @include border-radius(lg);
+  @include box-shadow(4);
+  
+  .p-dialog-header {
+    background-color: var(--surface-section);
+    border-bottom: 1px solid var(--border-color);
+    padding: var(--spacing-md);
+    color: var(--text-color);
+    font-weight: var(--font-weight-semibold);
+  }
+  
+  .p-dialog-content {
+    padding: var(--spacing-md);
+    color: var(--text-color);
+  }
+  
+  .p-dialog-footer {
+    background-color: var(--surface-section);
+    border-top: 1px solid var(--border-color);
+    padding: var(--spacing-md);
+  }
+}
+
+/* ============================================
+   消息提示主题
+   ============================================ */
+
+.p-toast {
+  .p-toast-message {
+    @include border-radius(base);
+    @include box-shadow(3);
+    margin: var(--spacing-sm);
+    padding: var(--spacing-base);
+    
+    &.p-toast-message-info {
+      background-color: #eff6ff;
+      border: 1px solid #3b82f6;
+      color: #1e40af;
+    }
+    
+    &.p-toast-message-success {
+      background-color: #f0fdf4;
+      border: 1px solid #10b981;
+      color: #065f46;
+    }
+    
+    &.p-toast-message-warn {
+      background-color: #fffbeb;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+    }
+    
+    &.p-toast-message-error {
+      background-color: #fef2f2;
+      border: 1px solid #ef4444;
+      color: #991b1b;
+    }
+  }
+}
+
+/* ============================================
+   标签页主题
+   ============================================ */
+
+/* 强制覆盖PrimeNG标签页的所有颜色变量 */
+:root {
+  --p-tabs-tab-active-background: var(--surface-card) !important;
+  --p-tabs-tab-active-border-color: var(--primary-color) !important;
+  --p-tabs-tab-active-color: var(--primary-color) !important;
+  --p-tabs-tab-hover-background: var(--surface-hover) !important;
+  --p-tabs-tab-hover-border-color: var(--border-color) !important;
+  --p-tabs-tab-hover-color: var(--primary-color) !important;
+  --p-tabs-inkbar-background: var(--primary-color) !important;
+}
+
+.p-tabview {
+  .p-tabview-nav {
+    background-color: var(--surface-section);
+    border: 1px solid var(--border-color);
+    border-bottom: none;
+    padding: var(--spacing-xs);
+    
+    li {
+      .p-tabview-nav-link {
+        background-color: transparent;
+        border: 1px solid transparent;
+        border-bottom: none;
+        color: var(--text-secondary-color);
+        padding: var(--spacing-sm) var(--spacing-base);
+        @include border-radius(base);
+        @include transition(all);
+        
+        &:not(.p-disabled):hover {
+          background-color: var(--surface-hover);
+          color: var(--primary-color);
+        }
+        
+        &.p-active {
+          background-color: var(--surface-card);
+          border-color: var(--border-color);
+          color: var(--primary-color);
+          font-weight: var(--font-weight-semibold);
+        }
+      }
+    }
+  }
+  
+  .p-tabview-panels {
+    background-color: var(--surface-card);
+    border: 1px solid var(--border-color);
+    padding: var(--spacing-md);
+    color: var(--text-color);
+  }
+}
+
+/* 新版PrimeNG标签页样式 - 强制使用主题色 */
+.p-tablist-content {
+  background-color: var(--surface-section) !important;
+  border: 1px solid var(--border-color) !important;
+  border-bottom: none !important;
+  padding: var(--spacing-xs) !important;
+}
+
+.p-tablist-tab-list {
+  background-color: transparent !important;
+}
+
+.p-tab {
+  background-color: transparent !important;
+  border: 1px solid transparent !important;
+  border-bottom: none !important;
+  color: var(--text-secondary-color) !important;
+  padding: var(--spacing-sm) var(--spacing-base) !important;
+  border-radius: var(--border-radius-base) !important;
+  transition: all var(--transition-duration-base) var(--transition-timing-ease) !important;
+  
+  i {
+    color: var(--text-secondary-color) !important;
+    transition: color var(--transition-duration-base) var(--transition-timing-ease) !important;
+  }
+  
+  &:not(.p-disabled):hover {
+    background-color: var(--surface-hover) !important;
+    color: var(--primary-color) !important;
+    
+    i {
+      color: var(--primary-color) !important;
+    }
+  }
+  
+  &.p-tab-active {
+    background-color: var(--surface-card) !important;
+    border-color: var(--border-color) !important;
+    color: var(--primary-color) !important;
+    font-weight: var(--font-weight-semibold) !important;
+    border-bottom: 2px solid var(--primary-color) !important;
+    
+    i {
+      color: var(--primary-color) !important;
+    }
+  }
+}
+
+.p-tablist-active-bar {
+  background-color: var(--primary-color) !important;
+}
+
+/* ============================================
+   下拉菜单主题
+   ============================================ */
+
+.p-dropdown {
+  background-color: var(--surface-section);
+  border: 1px solid var(--border-color);
+  @include border-radius(base);
+  @include transition(border-color);
+  
+  &:not(.p-disabled):hover {
+    border-color: var(--primary-color);
+  }
+  
+  &:not(.p-disabled).p-focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(30, 63, 102, 0.2);
+  }
+  
+  .p-dropdown-label {
+    color: var(--text-color);
+  }
+  
+  .p-dropdown-trigger {
+    color: var(--text-secondary-color);
+  }
+}
+
+.p-dropdown-panel {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-color);
+  @include border-radius(base);
+  @include box-shadow(3);
+  
+  .p-dropdown-items {
+    .p-dropdown-item {
+      color: var(--text-color);
+      padding: var(--spacing-sm) var(--spacing-base);
+      @include transition(background-color);
+      
+      &:hover {
+        background-color: var(--surface-hover);
+        color: var(--text-color);
+      }
+      
+      &.p-highlight {
+        background-color: rgba(30, 63, 102, 0.1);
+        color: var(--primary-color);
+      }
+    }
+  }
+}
+
+/* ============================================
+   侧边栏主题
+   ============================================ */
+
+.p-sidebar {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-color);
+
+  .p-sidebar-header {
+    padding: var(--spacing-md);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .p-sidebar-content {
+    padding: var(--spacing-md);
+  }
+
+  .p-sidebar-footer {
+    padding: var(--spacing-md);
+    border-top: 1px solid var(--border-color);
+  }
+}
+
+/* ── 采集配置 Drawer 内的组件样式 ── */
+.config-drawer {
+  .p-sidebar-content {
+    padding: 1.25rem;
+  }
+
+  .config-form {
+    .form-field {
+      margin-bottom: 1.25rem;
+
+      > label {
+        display: block;
+        font-weight: var(--font-weight-semibold);
+        font-size: var(--font-size-sm);
+        color: var(--text-color);
+        margin-bottom: 0.4rem;
+
+        .required { color: var(--danger-color); }
+      }
+
+      .form-hint {
+        display: block;
+        font-size: var(--font-size-xs);
+        color: var(--text-muted-color);
+        margin-top: 0.35rem;
+      }
+
+      &.form-field-inline {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+
+        > label { margin-bottom: 0; flex-shrink: 0; }
+        .form-hint { margin-top: 0; margin-left: 0.5rem; flex: 1; }
+      }
+    }
+
+    /* p-select 宽度 100% */
+    .p-select {
+      width: 100%;
+
+      .p-select-label {
+        padding: 0.5rem 0.75rem;
+      }
+    }
+
+    /* p-inputNumber 宽度 100% */
+    .p-inputnumber {
+      width: 100%;
+
+      .p-inputtext {
+        width: 100%;
+        text-align: left;
+      }
+    }
+
+    /* p-inputText 宽度 100% */
+    .p-inputtext {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+    }
+
+    /* p-toggleswitch 样式 */
+    .p-toggleswitch {
+      flex-shrink: 0;
+    }
+  }
+}
+
+/* ============================================
+   菜单主题
+   ============================================ */
+
+.p-menu {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-color);
+  @include border-radius(base);
+  @include box-shadow(2);
+  padding: var(--spacing-sm);
+  
+  .p-menuitem {
+    .p-menuitem-link {
+      color: var(--text-color);
+      padding: var(--spacing-sm) var(--spacing-base);
+      @include border-radius(base);
+      @include transition(all);
+      
+      &:hover {
+        background-color: var(--surface-hover);
+        color: var(--text-color);
+      }
+      
+      &.p-active {
+        background-color: rgba(30, 63, 102, 0.1);
+        color: var(--primary-color);
+      }
+    }
+  }
+}
+
+/* ============================================
+   进度条主题
+   ============================================ */
+
+.p-progressbar {
+  background-color: var(--surface-hover);
+  border: 1px solid var(--border-color);
+  @include border-radius(base);
+  height: 1rem;
+  overflow: hidden;
+  
+  .p-progressbar-value {
+    background-color: var(--primary-color);
+    @include transition(width);
+  }
+  
+  &.p-progressbar-success .p-progressbar-value {
+    background-color: var(--success-color);
+  }
+  
+  &.p-progressbar-warning .p-progressbar-value {
+    background-color: var(--warning-color);
+  }
+  
+  &.p-progressbar-danger .p-progressbar-value {
+    background-color: var(--danger-color);
+  }
+}
+
+/* ============================================
+   分页组件主题（全系统统一）
+   ============================================ */
+
+.p-paginator {
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background-color: var(--surface-section);
+  padding: 0.5rem;
+  gap: 0.25rem;
+
+  .p-paginator-pages .p-paginator-page {
+    min-width: 2rem;
+    height: 2rem;
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    background-color: var(--surface-section);
+    border-radius: var(--border-radius-base);
+
+    &.p-highlight {
+      background-color: var(--primary-color) !important;
+      border-color: var(--primary-color) !important;
+      color: var(--primary-text-color) !important;
+      font-weight: var(--font-weight-semibold);
+    }
+
+    &:hover {
+      background-color: var(--primary-light-color);
+      border-color: var(--primary-color);
+      color: var(--primary-color);
+    }
+  }
+
+  .p-paginator-current {
+    background-color: transparent;
+    border: none;
+    color: var(--text-color);
+    padding: 0 0.5rem;
+    font-size: var(--font-size-sm);
+  }
+
+  .p-paginator-next,
+  .p-paginator-prev,
+  .p-paginator-first,
+  .p-paginator-last {
+    color: var(--primary-color);
+    border: 1px solid var(--border-color);
+    background-color: var(--surface-section);
+    min-width: 2rem;
+    height: 2rem;
+    border-radius: var(--border-radius-base);
+  }
+
+  .p-paginator-next:hover,
+  .p-paginator-prev:hover,
+  .p-paginator-first:hover,
+  .p-paginator-last:hover {
+    background-color: var(--primary-light-color);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+  }
+
+  .p-paginator-jtp-select .p-dropdown {
+    border: 1px solid var(--border-color);
+    background-color: var(--surface-section);
+  }
+
+  .p-paginator-jtp-select .p-dropdown:hover {
+    border-color: var(--primary-color);
+  }
+}

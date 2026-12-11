@@ -1,0 +1,116 @@
+<div class="change-provision-container">
+  <div class="form-card">
+    
+    <div class="form-message" *ngIf="message.type" [class.success]="message.type === 'success'" [class.error]="message.type === 'error'">
+      <div class="message-icon">
+        <svg *ngIf="message.type === 'success'" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        <svg *ngIf="message.type === 'error'" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+      </div>
+      <div class="message-text">{{ message.text }}</div>
+    </div>
+
+    <form [formGroup]="changeForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="currentPassword">当前初始化口令</label>
+        <div class="password-input-wrapper">
+          <input
+            [type]="showCurrentPassword ? 'text' : 'password'"
+            id="currentPassword"
+            formControlName="currentPassword"
+            placeholder="请输入当前的初始化口令"
+            autocomplete="off"
+          />
+          <span class="password-toggle-icon" (click)="toggleCurrentPasswordVisibility()">
+            <svg *ngIf="!showCurrentPassword" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+            <svg *ngIf="showCurrentPassword" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </span>
+        </div>
+        <small class="error-message" *ngIf="changeForm.get('currentPassword')?.invalid && (changeForm.get('currentPassword')?.touched || changeForm.get('currentPassword')?.dirty)">
+          当前初始化口令不能为空
+        </small>
+      </div>
+      
+      <div class="form-group">
+        <label for="newPassword">新初始化口令</label>
+        <div class="password-input-wrapper">
+          <input
+            [type]="showNewPassword ? 'text' : 'password'"
+            id="newPassword"
+            formControlName="newPassword"
+            placeholder="请输入新的初始化口令"
+            autocomplete="off"
+          />
+          <span class="password-toggle-icon" (click)="toggleNewPasswordVisibility()">
+            <svg *ngIf="!showNewPassword" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+            <svg *ngIf="showNewPassword" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </span>
+        </div>
+        <small class="error-message" *ngIf="changeForm.get('newPassword')?.invalid && (changeForm.get('newPassword')?.touched || changeForm.get('newPassword')?.dirty)">
+          新初始化口令不能为空且长度至少为6位
+        </small>
+      </div>
+      
+      <div class="form-group">
+        <label for="confirmPassword">确认新口令</label>
+        <div class="password-input-wrapper">
+          <input
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            id="confirmPassword"
+            formControlName="confirmPassword"
+            placeholder="请再次输入新的初始化口令"
+            autocomplete="off"
+          />
+          <span class="password-toggle-icon" (click)="toggleConfirmPasswordVisibility()">
+            <svg *ngIf="!showConfirmPassword" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+            <svg *ngIf="showConfirmPassword" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </span>
+        </div>
+        <small class="error-message" *ngIf="changeForm.get('confirmPassword')?.invalid && (changeForm.get('confirmPassword')?.touched || changeForm.get('confirmPassword')?.dirty)">
+          确认口令不能为空且必须与新口令一致
+        </small>
+      </div>
+      
+      <div class="form-actions">
+        <button 
+          type="button"
+          class="reset-button"
+          (click)="resetForm()" 
+          [disabled]="submitting">
+          重置
+        </button>
+        <button 
+          type="submit" 
+          class="submit-button"
+          [disabled]="changeForm.invalid || submitting">
+          <span *ngIf="!submitting">修改口令</span>
+          <span *ngIf="submitting">修改中...</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,60 @@
+<div class="personal-info-container">
+  <div class="info-card" *ngIf="!loading && userInfo">
+    <div class="avatar-section">
+      <div class="avatar-display">
+        <img 
+          [src]="userInfo.avatar || ''" 
+          [alt]="userInfo.nickname || '用户头像'"
+          class="avatar-image"
+          *ngIf="userInfo.avatar"
+          (error)="onAvatarError($event)" />
+        <div class="avatar-placeholder" *ngIf="!userInfo.avatar">
+          <span class="avatar-label">{{ getAvatarLabel() }}</span>
+        </div>
+      </div>
+      <div class="avatar-hint">
+        <i class="pi pi-info-circle"></i>
+        <span>头像由管理员统一管理，如需更换请联系管理员</span>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <div class="info-grid">
+        <div class="info-item">
+          <label class="info-label">用户名</label>
+          <div class="info-value">
+            <i class="pi pi-user"></i>
+            <span>{{ userInfo.username || '-' }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <label class="info-label">昵称</label>
+          <div class="info-value">
+            <i class="pi pi-id-card"></i>
+            <span>{{ userInfo.nickname ?? '-' }}</span>
+          </div>
+        </div>
+
+        <div class="info-item" *ngIf="userInfo.roles && userInfo.roles.length > 0">
+          <label class="info-label">角色</label>
+          <div class="info-value">
+            <i class="pi pi-users"></i>
+            <span class="role-tags">
+              <span class="role-tag" *ngFor="let role of userInfo.roles">{{ role }}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="readonly-notice">
+      <i class="pi pi-lock"></i>
+      <span>个人信息为只读，如需修改请联系系统管理员</span>
+    </div>
+  </div>
+
+  <div class="loading-container" *ngIf="loading">
+    <p-progressSpinner></p-progressSpinner>
+  </div>
+</div>

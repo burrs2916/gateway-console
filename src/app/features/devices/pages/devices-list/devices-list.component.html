@@ -1,0 +1,374 @@
+<div class="content-area">
+  <div class="stats-overview" *ngIf="stats">
+    <div class="stats-card total">
+      <div class="stats-icon">
+        <i class="pi pi-desktop"></i>
+      </div>
+      <div class="stats-content">
+        <div class="stats-value">{{ stats.total_devices }}</div>
+        <div class="stats-label">总设备</div>
+        <div class="stats-breakdown">
+          <span class="online">{{ stats.online_devices }} 在线</span>
+          <span class="divider">|</span>
+          <span class="offline">{{ stats.offline_devices }} 离线</span>
+          <span class="divider" *ngIf="stats.fault_devices > 0">|</span>
+          <span class="fault" *ngIf="stats.fault_devices > 0">{{ stats.fault_devices }} 故障</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-card main-controller" *ngIf="stats.main_controllers">
+      <div class="stats-icon">
+        <i class="pi pi-server"></i>
+      </div>
+      <div class="stats-content">
+        <div class="stats-value">{{ stats.main_controllers.total }}</div>
+        <div class="stats-label">集控器</div>
+        <div class="stats-breakdown">
+          <span class="online">{{ stats.main_controllers.online }} 在线</span>
+          <span class="divider">|</span>
+          <span class="offline">{{ stats.main_controllers.offline }} 离线</span>
+          <span class="divider" *ngIf="stats.main_controllers.fault > 0">|</span>
+          <span class="fault" *ngIf="stats.main_controllers.fault > 0">{{ stats.main_controllers.fault }} 故障</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-card sub-controller" *ngIf="stats.sub_controllers">
+      <div class="stats-icon">
+        <i class="pi pi-sitemap"></i>
+      </div>
+      <div class="stats-content">
+        <div class="stats-value">{{ stats.sub_controllers.total }}</div>
+        <div class="stats-label">分控器</div>
+        <div class="stats-breakdown">
+          <span class="online">{{ stats.sub_controllers.online }} 在线</span>
+          <span class="divider">|</span>
+          <span class="offline">{{ stats.sub_controllers.offline }} 离线</span>
+          <span class="divider" *ngIf="stats.sub_controllers.fault > 0">|</span>
+          <span class="fault" *ngIf="stats.sub_controllers.fault > 0">{{ stats.sub_controllers.fault }} 故障</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-card sensor" *ngIf="stats.sensors">
+      <div class="stats-icon">
+        <i class="pi pi-chart-line"></i>
+      </div>
+      <div class="stats-content">
+        <div class="stats-value">{{ stats.sensors.total }}</div>
+        <div class="stats-label">传感器</div>
+        <div class="stats-breakdown">
+          <span class="online">{{ stats.sensors.online }} 在线</span>
+          <span class="divider">|</span>
+          <span class="offline">{{ stats.sensors.offline }} 离线</span>
+          <span class="divider" *ngIf="stats.sensors.fault > 0">|</span>
+          <span class="fault" *ngIf="stats.sensors.fault > 0">{{ stats.sensors.fault }} 故障</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p-tabView [(activeIndex)]="selectedTabIndex">
+    <p-tabPanel 
+      *ngFor="let instance of protocolInstances" 
+      [header]="instance.instanceName">
+      
+      <ng-template pTemplate="header">
+        <div class="tab-header">
+          <i class="pi pi-server"></i>
+          <span>{{ instance.instanceName }}</span>
+          <span class="tab-stats">
+            ({{ getInstanceStats(instance.instanceCode).online }}/{{ getInstanceStats(instance.instanceCode).total }})
+          </span>
+        </div>
+      </ng-template>
+
+      <div class="device-hierarchy-container">
+        <div *ngFor="let mainController of getMainControllers(instance.instanceCode)" class="main-controller-card">
+          <p-card>
+            <ng-template pTemplate="header">
+              <div class="card-header main-controller-header">
+                <div class="device-info">
+                  <div class="device-icon-wrapper">
+                    <img *ngIf="hasProductIcon(mainController)" [src]="mainController.product_icon" [alt]="mainController.product_name || 'device'" class="device-product-icon" />
+                    <i *ngIf="!hasProductIcon(mainController)" class="pi pi-server device-icon"></i>
+                  </div>
+                  <div class="device-title">
+                    <h3>{{ mainController.product_name || mainController.device_id }}</h3>
+                    <span class="device-category">{{ getCategoryLabel(mainController.device_category) }}</span>
+                  </div>
+                </div>
+                <div class="header-stats">
+                  <ng-container *ngIf="getDeviceHierarchy(mainController.device_id) as hierarchy">
+                    <span class="stat-badge sub" *ngIf="hierarchy.subControllers.length > 0">
+                      <i class="pi pi-sitemap"></i>
+                      {{ getOnlineCount(hierarchy.subControllers) }}/{{ hierarchy.subControllers.length }} 分控器
+                    </span>
+                    <span class="stat-badge sensor" *ngIf="hierarchy.sensors.length > 0">
+                      <i class="pi pi-chart-line"></i>
+                      {{ getOnlineCount(hierarchy.sensors) }}/{{ hierarchy.sensors.length }} 传感器
+                    </span>
+                  </ng-container>
+                  <span class="status-badge" [ngClass]="getDeviceStatusClass(mainController)">
+                    {{ getDeviceStatusText(mainController) }}
+                  </span>
+                </div>
+              </div>
+            </ng-template>
+            
+            <div class="main-controller-content">
+              <div class="info-grid">
+                <div class="info-item">
+                  <span class="label">设备ID:</span>
+                  <span class="value">{{ mainController.device_id }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">MAC地址:</span>
+                  <span class="value">{{ mainController.mac }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">IP地址:</span>
+                  <span class="value">{{ mainController.ip || '-' }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">最后心跳:</span>
+                  <span class="value">{{ mainController.last_heartbeat | date:'yyyy-MM-dd HH:mm:ss' }}</span>
+                </div>
+              </div>
+
+              <ng-template let-hierarchy="hierarchy">
+                <div *ngIf="getDeviceHierarchy(mainController.device_id) as hierarchy" class="sub-devices-section">
+                  <div class="section-title">
+                    <i class="pi pi-sitemap"></i>
+                    <span>子设备 ({{ hierarchy.subControllers.length + hierarchy.sensors.length }})</span>
+                  </div>
+                  
+                  <p-accordion [multiple]="true">
+                    <p-accordionTab *ngIf="hierarchy.subControllers.length > 0">
+                      <ng-template pTemplate="header">
+                        <div class="accordion-header">
+                          <i class="pi pi-sitemap"></i>
+                          <span>分控器 ({{ hierarchy.subControllers.length }})</span>
+                          <span class="online-count">
+                            {{ getOnlineCount(hierarchy.subControllers) }} 在线<span *ngIf="getFaultCount(hierarchy.subControllers) > 0"> | {{ getFaultCount(hierarchy.subControllers) }} 故障</span>
+                          </span>
+                        </div>
+                      </ng-template>
+                      
+                      <div class="sub-device-list">
+                        <div *ngFor="let subController of hierarchy.subControllers" class="sub-device-item">
+                          <div class="sub-device-info">
+                            <img *ngIf="hasProductIcon(subController)" [src]="subController.product_icon" class="sub-device-product-icon" />
+                            <i *ngIf="!hasProductIcon(subController)" class="pi pi-sitemap"></i>
+                            <span class="device-name">{{ subController.product_name || subController.device_id }}</span>
+                            <span class="device-code" *ngIf="subController.product_code">编码: {{ subController.product_code }}</span>
+                            <span class="status-badge small" [ngClass]="getDeviceStatusClass(subController)">
+                              {{ getDeviceStatusText(subController) }}
+                            </span>
+                          </div>
+                          <div class="sub-device-actions">
+                            <button class="action-btn" (click)="viewDevice(subController)" title="查看详情">
+                              <i class="pi pi-eye"></i>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </p-accordionTab>
+
+                    <p-accordionTab *ngIf="hierarchy.sensors.length > 0">
+                      <ng-template pTemplate="header">
+                        <div class="accordion-header">
+                          <i class="pi pi-chart-line"></i>
+                          <span>传感器 ({{ hierarchy.sensors.length }})</span>
+                          <span class="online-count">
+                            {{ getOnlineCount(hierarchy.sensors) }} 在线<span *ngIf="getFaultCount(hierarchy.sensors) > 0"> | {{ getFaultCount(hierarchy.sensors) }} 故障</span>
+                          </span>
+                        </div>
+                      </ng-template>
+                      
+                      <div class="sub-device-list">
+                        <div *ngFor="let sensor of hierarchy.sensors" class="sub-device-item">
+                          <div class="sub-device-info">
+                            <img *ngIf="hasProductIcon(sensor)" [src]="sensor.product_icon" class="sub-device-product-icon" />
+                            <i *ngIf="!hasProductIcon(sensor)" class="pi pi-chart-line"></i>
+                            <span class="device-name">{{ sensor.product_name || sensor.device_id }}</span>
+                            <span class="device-code" *ngIf="sensor.product_code">编码: {{ sensor.product_code }}</span>
+                            <span class="status-badge small" [ngClass]="getDeviceStatusClass(sensor)">
+                              {{ getDeviceStatusText(sensor) }}
+                            </span>
+                          </div>
+                          <div class="sub-device-actions">
+                            <button class="action-btn" (click)="viewDevice(sensor)" title="查看详情">
+                              <i class="pi pi-eye"></i>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </p-accordionTab>
+                  </p-accordion>
+                </div>
+              </ng-template>
+            </div>
+
+            <ng-template pTemplate="footer">
+              <div class="card-footer">
+                <p-button label="详情" icon="pi pi-eye" styleClass="p-button-text" (onClick)="viewDevice(mainController)"></p-button>
+                <p-button 
+                  label="删除" 
+                  icon="pi pi-trash" 
+                  [disabled]="mainController.online"
+                  styleClass="p-button-text" 
+                  (onClick)="confirmDelete(mainController)">
+                </p-button>
+              </div>
+            </ng-template>
+          </p-card>
+        </div>
+
+        <div *ngIf="!loading && getMainControllers(instance.instanceCode).length === 0" class="empty-state">
+          <i class="pi pi-inbox"></i>
+          <p>该协议实例下暂无设备</p>
+        </div>
+
+        <div *ngIf="loading" class="loading-state">
+          <i class="pi pi-spinner pi-spin"></i>
+          <p>加载中...</p>
+        </div>
+      </div>
+    </p-tabPanel>
+  </p-tabView>
+
+  <p-drawer
+    [(visible)]="detailVisible"
+    position="right"
+    [style]="{'width': '560px'}">
+    <ng-template #header>
+      <div class="drawer-header" *ngIf="selectedDevice">
+        <div class="header-icon">
+          <img *ngIf="hasProductIcon(selectedDevice)" [src]="selectedDevice.product_icon" [alt]="selectedDevice.product_name || 'device'" class="drawer-product-icon" />
+          <i *ngIf="!hasProductIcon(selectedDevice)" [class]="'pi ' + getCategoryIcon(selectedDevice.device_category)"></i>
+        </div>
+        <div class="header-info">
+          <h3>{{ selectedDevice.product_name || selectedDevice.device_id }}</h3>
+          <span class="device-category">{{ getCategoryLabel(selectedDevice.device_category) }}</span>
+        </div>
+        <span class="status-badge" [ngClass]="getDeviceStatusClass(selectedDevice)">
+          {{ getDeviceStatusText(selectedDevice) }}
+        </span>
+      </div>
+    </ng-template>
+
+    <div class="drawer-content" *ngIf="selectedDevice">
+      <div class="info-section">
+        <div class="section-title">基本信息</div>
+        <div class="info-grid">
+          <div class="info-row">
+            <span class="label">设备ID</span>
+            <span class="value">{{ selectedDevice.device_id }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">MAC地址</span>
+            <span class="value">{{ selectedDevice.mac || '-' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">IP地址</span>
+            <span class="value">{{ selectedDevice.ip || '-' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">最后心跳</span>
+            <span class="value">{{ getRelativeTime(selectedDevice.last_heartbeat) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-section" *ngIf="deviceTreeNodes.length > 0">
+        <div class="section-title">
+          <i class="pi pi-sitemap"></i>
+          <span>设备层级结构</span>
+        </div>
+        <p-tree [value]="deviceTreeNodes" styleClass="device-tree">
+          <ng-template let-node pTemplate="default">
+            <div class="tree-node-content" [ngClass]="getNodeStatusClass(node)" [title]="getNodeStatusTooltip(node)">
+              <div class="node-main">
+                <span class="node-label">{{ node.label }}</span>
+                <span class="node-id" *ngIf="node.data?.device_id">
+                  <i class="pi pi-tag"></i><span class="node-id-text">{{ node.data.device_id }}</span>
+                </span>
+              </div>
+              <div class="node-meta">
+                <span class="node-type">{{ getCategoryLabel(node.data?.device_category) }}</span>
+                <span class="node-status" [ngClass]="getNodeStatusClass(node)">
+                  {{ getNodeStatusLabel(node) }}
+                </span>
+              </div>
+            </div>
+          </ng-template>
+        </p-tree>
+      </div>
+
+      <div class="info-section" *ngIf="selectedDevice.parent_device_id">
+        <div class="section-title">关联信息</div>
+        <div class="info-grid">
+          <div class="info-row">
+            <span class="label">父设备ID</span>
+            <span class="value">{{ selectedDevice.parent_device_id }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">父产品编码</span>
+            <span class="value">{{ selectedDevice.parent_product_code || '-' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <div class="section-title">协议信息</div>
+        <div class="info-grid">
+          <div class="info-row">
+            <span class="label">协议实例</span>
+            <span class="value">{{ getProtocolInstanceName(selectedDevice.protocol_instance_code) }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">协议类型</span>
+            <span class="value">{{ getProtocolTypeText(selectedDevice.protocol_type) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2026-06-15 传感器阈值设置（仅 sensor 类别展示） -->
+      <div class="info-section" *ngIf="selectedDevice.device_category === 'sensor'">
+        <app-sensor-threshold-editor
+          [device]="selectedDevice"
+          (saved)="onSensorSaved($event)">
+        </app-sensor-threshold-editor>
+      </div>
+    </div>
+
+    <ng-template #footer>
+      <div class="drawer-footer">
+        <p-button label="复制ID" icon="pi pi-copy" (onClick)="copyDeviceId(selectedDevice?.device_id || '')" styleClass="p-button-outlined p-button-sm"></p-button>
+        <p-button label="关闭" icon="pi pi-times" (onClick)="detailVisible = false" styleClass="p-button-sm"></p-button>
+      </div>
+    </ng-template>
+  </p-drawer>
+
+  <p-dialog 
+    [(visible)]="deleteDialogVisible" 
+    [modal]="true" 
+    [style]="{width: '400px'}" 
+    [draggable]="false" 
+    [resizable]="false"
+    header="确认删除">
+    <div class="flex flex-column align-items-center gap-3 p-4">
+      <i class="pi pi-exclamation-triangle text-5xl" style="color: #ef4444;"></i>
+      <p class="text-lg text-center font-bold">确认删除设备</p>
+      <p class="text-500 text-center">确定要删除设备 <strong>{{ selectedDevice?.device_id }}</strong> 吗？此操作不可撤销。</p>
+    </div>
+    <ng-template pTemplate="footer">
+      <div class="flex justify-content-center gap-2">
+        <p-button label="取消" icon="pi pi-times" (onClick)="deleteDialogVisible = false" styleClass="p-button-text"></p-button>
+        <p-button label="确认删除" icon="pi pi-trash" (onClick)="deleteDevice()" styleClass="p-button-danger"></p-button>
+      </div>
+    </ng-template>
+  </p-dialog>
+</div>

@@ -1,0 +1,103 @@
+<p-toast position="top-right" key="header-toast"></p-toast>
+
+<!-- 退出确认对话框 -->
+<p-dialog 
+  [(visible)]="showLogoutDialog" 
+  [modal]="true" 
+  [closable]="false"
+  [style]="{width: '420px', 'border-radius': '16px'}"
+  [draggable]="false"
+  [resizable]="false"
+  [baseZIndex]="10000">
+  
+  <ng-template pTemplate="header">
+    <div class="dialog-header-custom">
+      <div class="dialog-icon-wrapper">
+        <i class="pi pi-sign-out"></i>
+      </div>
+      <div class="dialog-header-text">
+        <h3>退出系统</h3>
+        <p>确认退出当前账号?</p>
+      </div>
+    </div>
+  </ng-template>
+  
+  <div class="logout-dialog-content">
+    <div class="logout-info">
+      <i class="pi pi-info-circle"></i>
+      <span>退出后您需要重新登录才能访问系统功能</span>
+    </div>
+  </div>
+  
+  <ng-template pTemplate="footer">
+    <p-button 
+      label="取消" 
+      (onClick)="cancelLogout()" 
+      class="p-button-outlined">
+    </p-button>
+    <p-button 
+      label="确定退出" 
+      (onClick)="confirmLogout()" 
+      class="p-button-danger-custom">
+    </p-button>
+  </ng-template>
+</p-dialog>
+
+<!-- Header -->
+<header class="app-header">
+  <div class="header-container">
+    <!-- Logo 区域 -->
+    <div class="logo-section">
+      <img src="/logo.png" alt="Logo" class="logo">
+      <button class="accordion-btn" (click)="onAccordionToggle()" title="展开/收起">
+        <i class="pi pi-bars"></i>
+      </button>
+    </div>
+
+    <!-- 页面标题区域 -->
+    <!-- <div class="page-title-section">
+      <i [class]="pageIcon"></i>
+      <span class="page-title-text">{{ pageTitle }}</span>
+    </div> -->
+
+    <!-- 用户区域 -->
+    <div class="user-section">
+      <!-- 用户头像和下拉菜单 -->
+      <div class="user-dropdown" [class.open]="isDropdownOpen">
+        <div class="user-info-container" (click)="toggleDropdown()">
+          <div class="user-avatar-custom"
+               [title]="currentUser?.nickname || '未知用户'"
+               [class.avatar-error]="avatarLoadError">
+            <!-- 默认头像图标 - 始终显示在底层 -->
+            <div class="avatar-content">
+              <i class="pi pi-user"></i>
+            </div>
+            <!-- 用户头像图片 - 覆盖在默认头像上 -->
+            <img [src]="currentUser?.avatar"
+                 [alt]="currentUser?.nickname || '用户头像'"
+                 class="avatar-img"
+                 *ngIf="currentUser?.avatar && !avatarLoadError"
+                 (error)="onAvatarError($event)">
+          </div>
+          <div class="user-name-display">{{currentUser?.nickname || currentUser?.username || '未知用户'}}</div>
+        </div>
+
+        <!-- 下拉菜单 -->
+        <div class="dropdown-menu" *ngIf="isDropdownOpen">
+          <div class="dropdown-item" (click)="onPersonalCenter()">
+            <i class="pi pi-user"></i>
+            <span>个人中心</span>
+          </div>
+          <div class="dropdown-item" (click)="onProjectDocumentation()">
+            <i class="pi pi-book"></i>
+            <span>项目文档</span>
+          </div>
+          <div class="dropdown-item" (click)="onLogout()">
+            <i class="pi pi-sign-out"></i>
+            <span>退出系统</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

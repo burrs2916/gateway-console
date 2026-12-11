@@ -1,0 +1,21 @@
+<div class="profile-container">
+  <div class="profile-layout">
+    <div class="profile-header">
+      <div class="header-content">
+        <i class="pi pi-user-circle header-icon"></i>
+      </div>
+    </div>
+    
+    <div class="tab-menu-container">
+      <p-tabMenu 
+        [model]="items" 
+        [activeItem]="getActiveItem()"
+        (onTabChange)="onTabChange($event)">
+      </p-tabMenu>
+    </div>
+
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

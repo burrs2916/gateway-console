@@ -1,0 +1,192 @@
+<div class="provision-container">
+  <!-- 左上角悬浮日志窗口 -->
+  <div class="log-window-container" *ngIf="provisionState !== 'input_key'">
+    <p-card class="log-window" [style]="{ width: '500px', height: '300px' }">
+      <div #logContent class="log-content">
+        <div *ngFor="let log of initializationLogs" class="log-item" [ngClass]="'log-' + log.type">
+          <span class="log-time">{{ log.time }}</span>
+          <span class="log-icon">{{ getLogIcon(log.type) }}</span>
+          <span class="log-message">{{ log.message }}</span>
+        </div>
+        <div *ngIf="initializationLogs.length === 0" class="log-empty">
+          等待初始化开始...
+        </div>
+      </div>
+    </p-card>
+  </div>
+
+  <!-- 阶段1：口令输入 -->
+  <div *ngIf="provisionState === 'input_key'" class="provision-box">
+    <!-- 口令验证窗口Header -->
+    <div class="provision-box-header">
+      <div class="provision-box-logo">
+        <i class="pi pi-shield"></i>
+      </div>
+      <div class="provision-box-title">
+        <h2>系统初始化</h2>
+        <p class="provision-box-subtitle">System Provision</p>
+      </div>
+    </div>
+    
+    <p class="subtitle">请输入系统初始化口令</p>
+    
+    <!-- 全局错误提示框 -->
+    <div class="global-error-box" *ngIf="errorMessage">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>{{ errorMessage }}</span>
+    </div>
+    
+    <form [formGroup]="provisionForm" (ngSubmit)="onSubmit()">
+      <!-- 口令输入框 -->
+      <div class="form-group">
+        <label for="provisionKey">初始化口令</label>
+        <div class="password-input-wrapper">
+          <input
+            [type]="passwordVisible ? 'text' : 'password'"
+            id="provisionKey"
+            formControlName="provisionKey"
+            placeholder="请输入初始化口令"
+            autocomplete="new-password"
+            data-lpignore="true"
+            data-form-type="other"
+            readonly
+            onfocus="this.removeAttribute('readonly')"
+          />
+          <span class="password-toggle-icon" (click)="togglePasswordVisibility()">
+            <svg *ngIf="!passwordVisible" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+            <svg *ngIf="passwordVisible" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </span>
+        </div>
+        <small class="error-message" *ngIf="provisionForm.get('provisionKey')?.invalid && provisionForm.get('provisionKey')?.touched">
+          初始化口令不能为空
+        </small>
+      </div>
+
+      <!-- 验证按钮 -->
+      <button 
+        type="submit" 
+        class="provision-button"
+        [disabled]="provisionForm.invalid || isSubmitting"
+      >
+        <span *ngIf="!isSubmitting">验 证</span>
+        <span *ngIf="isSubmitting">验证中...</span>
+      </button>
+    </form>
+    
+    <p class="footer-text">© 2025 物联网网关控制台</p>
+  </div>
+
+  <!-- 阶段2：检查中 / 阶段3：显示结果 / 阶段4：初始化完成 / 阶段5：初始化失败 -->
+  <div *ngIf="provisionState === 'checking_greptimedb' || provisionState === 'show_result' || provisionState === 'initialization_complete' || provisionState === 'init_failed'" class="provision-content">
+    <!-- Organization Chart (100%) -->
+    <div class="organization-section">
+      <!-- 使用 pTemplate -->
+      <p-organization-chart [value]="systemArchitecture" class="customized-org-chart">
+        <ng-template let-node pTemplate="default">
+          <div class="org-node" [ngClass]="[getNodeClass(node), node.label === '系统初始化' ? 'root-node' : '']">
+            <div class="node-status-indicator" [ngClass]="'indicator-' + node.status"></div>
+            <div class="node-icon">
+              <img *ngIf="node.data?.iconPath" [src]="node.data?.iconPath" [alt]="node.label" class="os-icon" />
+              <i *ngIf="!node.data?.iconPath && node.icon" [class]="node.icon"></i>
+            </div>
+            <div class="node-content">
+              <div class="node-name">{{ node.label }}</div>
+              <div class="node-status" [ngClass]="'status-' + node.status">
+                <i [class]="getOrgStatusIcon(node.status)"></i>
+                <span>{{ filterComponentName(node.message) || getOrgStatusText(node.status, node.label) }}</span>
+              </div>
+              <div *ngIf="node.version" class="node-version">
+                {{ node.version }}
+              </div>
+            </div>
+            
+            <!-- Root 节点初始化动画 -->
+            <div *ngIf="node.label === '系统初始化' && isInitializing" class="root-initializing-overlay">
+              <div class="loading-spinner"></div>
+            </div>
+          </div>
+        </ng-template>
+      </p-organization-chart>
+
+      <!-- 步骤过渡提示 -->
+      <div *ngIf="transitioningTo" class="transition-overlay"
+           style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+                  background: rgba(22, 38, 62, 0.95); padding: 1rem 2rem; border-radius: 8px;
+                  border: 1px solid rgba(59, 130, 246, 0.3); z-index: 100;
+                  display: flex; align-items: center; gap: 0.5rem;">
+        <i class="pi pi-spin pi-spinner" style="color: #3b82f6; font-size: 1.2rem;"></i>
+        <span style="color: #90A4AE; font-size: 0.9rem;">
+          {{ transitioningTo === 'sqlite' ? '正在进入 SQLite 初始化...' : '正在进入系统健康检查...' }}
+        </span>
+      </div>
+    </div>
+
+    <!-- 初始化失败提示 -->
+    <div *ngIf="provisionState === 'init_failed'" class="init-failed-container"
+         style="margin-top: 1rem; padding: 1rem; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; text-align: center;">
+      <i class="pi pi-exclamation-triangle" style="font-size: 2rem; color: #ef4444;"></i>
+      <h4 style="color: #ef4444; margin: 0.5rem 0;">初始化失败</h4>
+      <p style="color: #90A4AE; margin: 0.5rem 0;">{{ failedStepMessage }}</p>
+      <p style="color: #607D8B; font-size: 0.85rem; margin: 0.5rem 0;">请解决上述错误后点击"重试"继续初始化</p>
+      <div style="display: flex; gap: 0.5rem; justify-content: center; margin-top: 1rem;">
+        <button pButton label="重试" icon="pi pi-refresh"
+                (click)="retryFromFailedStep()"
+                styleClass="p-button-sm p-button-warning"></button>
+        <button pButton label="重新开始" icon="pi pi-times"
+                (click)="restartProvision()"
+                styleClass="p-button-sm p-button-outlined"></button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 状态说明 -->
+  <div class="status-legend" *ngIf="provisionState !== 'input_key'">
+    <div class="legend-item">
+      <div class="legend-indicator indicator-pending"></div>
+      <span class="legend-text">待检查</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-indicator indicator-initializing"></div>
+      <span class="legend-text">初始化中</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-indicator indicator-checking"></div>
+      <span class="legend-text">检查中</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-indicator indicator-success"></div>
+      <span class="legend-text">成功</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-indicator indicator-error"></div>
+      <span class="legend-text">失败</span>
+    </div>
+  </div>
+
+  <!-- 初始化完成后的提示框 -->
+  <div *ngIf="provisionState === 'initialization_complete'" class="initialization-complete">
+    <div class="complete-message">
+      <div class="complete-info">
+        <i class="pi pi-check-circle"></i>
+        <div class="complete-text">
+          <h3>系统初始化完成</h3>
+          <p>所有组件已成功初始化并运行正常</p>
+        </div>
+      </div>
+      <a [routerLink]="['/login']" class="goto-login-button">
+        <i class="pi pi-arrow-right"></i>
+        <span>前往登录页面</span>
+      </a>
+    </div>
+  </div>
+</div>

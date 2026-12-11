@@ -1,0 +1,84 @@
+<div class="config-info-container">
+  <p-toast></p-toast>
+  <p-messages [value]="messages" [closable]="false"></p-messages>
+  
+  <div class="config-header">
+    <h2>系统配置信息</h2>
+    <div class="header-actions">
+      <app-config-export 
+        [configSections]="configSections"
+        (export)="onExport($event)">
+      </app-config-export>
+      <p-button 
+        label="刷新" 
+        icon="pi pi-refresh" 
+        (onClick)="loadConfigInfo()"
+        [loading]="loading">
+      </p-button>
+    </div>
+  </div>
+
+  <div class="config-cards-grid" *ngIf="!loading && configSections.length > 0">
+    <p-card *ngFor="let section of paginatedSections; trackBy: trackByTitle" [styleClass]="'config-card'">
+      <ng-template #header>
+        <div class="card-header">
+          <div class="card-title">
+            <i class="pi pi-cog" [class]="'category-' + getCategoryClass(section.title)"></i>
+            <h3>{{ section.title }}</h3>
+          </div>
+          <div class="card-actions">
+            <p-button 
+              icon="pi pi-copy" 
+              [styleClass]="'p-button-outlined p-button-sm'"
+              (onClick)="copySectionContent(section.content)"
+              [rounded]="true"
+              [text]="true">
+            </p-button>
+            <p-button 
+              icon="pi pi-chevron-{{ sectionStates[section.title] ? 'up' : 'down' }}"
+              [styleClass]="'p-button-outlined p-button-sm'"
+              (onClick)="toggleSection(section.title)"
+              [rounded]="true"
+              [text]="true">
+            </p-button>
+          </div>
+        </div>
+      </ng-template>
+      <div class="card-content">
+        <div class="content-preview" [class.expanded]="sectionStates[section.title]">
+          <pre [innerHTML]="section.content"></pre>
+        </div>
+      </div>
+    </p-card>
+  </div>
+
+  <!-- 分页组件 -->
+  <div class="pagination-container" *ngIf="!loading && configSections.length > 0">
+    <p-paginator 
+      [first]="first"
+      [rows]="rows"
+      [totalRecords]="totalRecords"
+      [rowsPerPageOptions]="[6, 12, 18]"
+      [showCurrentPageReport]="true"
+      [showPageLinks]="true"
+      [showJumpToPageDropdown]="true"
+      (onPageChange)="onPageChange($event)"
+      [templateLeft]="paginatorLeftTemplate">
+      <ng-template #paginatorLeftTemplate>
+        <span class="paginator-info">显示 {{ first + 1 }} 到 {{ (first + rows) > totalRecords ? totalRecords : (first + rows) }} 条，共 {{ totalRecords }} 条配置</span>
+      </ng-template>
+    </p-paginator>
+  </div>
+
+  <div class="no-data" *ngIf="!loading && configSections.length === 0">
+    <div class="no-data-message">
+      <i class="pi pi-info-circle" style="font-size: 2rem; color: var(--secondary-color);"></i>
+      <p>没有找到配置信息</p>
+    </div>
+  </div>
+
+  <div class="loading" *ngIf="loading">
+    <p-progressBar mode="indeterminate" styleClass="loading-progress"></p-progressBar>
+    <p class="loading-text">正在加载配置信息...</p>
+  </div>
+</div>

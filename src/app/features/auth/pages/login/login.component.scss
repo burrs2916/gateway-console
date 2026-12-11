@@ -1,0 +1,410 @@
+.login-container {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(135deg, #1e3f66 0%, #2a5688 50%, #4a6fa5 100%);
+  overflow: hidden;
+
+  // 帘幕式纯白色Header
+  .curtain-header {
+    position: relative;
+    background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+    padding: 1rem 1.5rem 3rem;
+    box-shadow: 
+      0 4px 20px rgba(0, 0, 0, 0.08),
+      0 8px 40px rgba(0, 0, 0, 0.05);
+    z-index: 10;
+    
+    // 帘幕下方的波浪效果
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      right: 0;
+      height: 40px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40'%3E%3Cpath fill='%231e3f66' d='M0,32L48,29.3C96,27,192,21,288,21.3C384,21,480,27,576,26.7C672,27,768,21,864,21.3C960,21,1056,27,1152,26.7C1248,27,1344,21,1392,18.7L1440,16L1440,40L1392,40C1344,40,1248,40,1152,40C1056,40,960,40,864,40C768,40,672,40,576,40C480,40,384,40,288,40C192,40,96,40,48,40L0,40Z'%3E%3C/path%3E%3C/svg%3E") no-repeat bottom;
+      background-size: cover;
+    }
+    
+    .header-content {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 0rem;
+    }
+    
+    .header-logo {
+      width: 150px;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.12));
+      transition: transform 0.3s ease;
+      
+      &:hover {
+        transform: scale(1.08) rotate(5deg);
+      }
+    }
+    
+    .header-title {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      
+      h1 {
+        margin: 0;
+        background: linear-gradient(135deg, #1e3f66 0%, #2a5688 50%, #4a6fa5 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-shadow: 0 2px 10px rgba(30, 63, 102, 0.1);
+        line-height: 1.2;
+      }
+      
+      .header-subtitle {
+        margin: 0;
+        color: #9ca3af;
+        font-size: 0.9rem;
+        font-weight: 500;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+      }
+    }
+  }
+
+  // 动态光晕效果
+  &::before {
+    content: '';
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.15) 1px, transparent 1px);
+    background-size: 50px 50px;
+    animation: moveBackground 20s linear infinite;
+    z-index: 1;
+  }
+  
+  // 添加光晕装饰
+  &::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: 
+      radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.3) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.25) 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.15) 0%, transparent 60%);
+    animation: pulse 8s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 1;
+  }
+  
+  @keyframes moveBackground {
+    0% {
+      transform: translate(0, 0);
+    }
+    100% {
+      transform: translate(-50px, -50px);
+    }
+  }
+  
+  @keyframes pulse {
+    0%, 100% {
+      opacity: 0.8;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.05);
+    }
+  }
+}
+
+.login-box {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(20px);
+  padding: 3rem 2.5rem;
+  border-radius: 24px;
+  box-shadow: 
+    0 25px 80px rgba(0, 0, 0, 0.15),
+    0 15px 30px rgba(0, 0, 0, 0.1),
+    inset 0 2px 0 rgba(255, 255, 255, 0.8),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
+  width: 100%;
+  max-width: 420px;
+  z-index: 100;
+  animation: fadeInUp 0.6s ease-out;
+  
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -40%);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
+// 登录窗口Header
+.login-box-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  margin-left: -2.5rem;
+  margin-right: -2.5rem;
+  margin-top: -3rem;
+  background: linear-gradient(135deg, #1e3f66 0%, #2a5688 50%, #4a6fa5 100%);
+  border-radius: 24px 24px 0 0;
+  
+  .login-box-logo {
+    width: 60px;
+    height: 60px;
+    background: white;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    
+    i.pi-server {
+      font-size: 32px;
+      color: #1e3f66;
+    }
+  }
+  
+  .login-box-title {
+    flex: 1;
+    
+    h2 {
+      margin: 0 0 0.25rem 0;
+      color: white;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    
+    .login-box-subtitle {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+  }
+}
+
+.subtitle {
+  text-align: left;
+  color: #6b7280;
+  margin-bottom: 1.5rem;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+// 全局错误提示框
+.global-error-box {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  margin-bottom: 2rem;
+  animation: slideDown 0.3s ease-out;
+  
+  svg {
+    color: #ef4444;
+    flex-shrink: 0;
+  }
+  
+  span {
+    color: #dc2626;
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+}
+
+.form-group {
+  margin-bottom: 1.75rem;
+  
+  label {
+    display: block;
+    margin-bottom: 0.6rem;
+    color: #374151;
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: 0.3px;
+  }
+  
+  // 密码输入框包装器
+  .password-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    
+    input {
+      width: 100%;
+      padding: 0.875rem 3rem 0.875rem 1rem; // 右侧留出空间给眼睛图标
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 1rem;
+      box-sizing: border-box;
+      transition: all 0.3s ease;
+      background: #f9fafb;
+      
+      &:focus {
+        outline: none;
+        border-color: #1e3f66;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(30, 63, 102, 0.1);
+      }
+      
+      &::placeholder {
+        color: #9ca3af;
+      }
+      
+      &.ng-invalid.ng-touched {
+        border-color: #ef4444;
+        background: #fef2f2;
+        
+        &:focus {
+          box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+        }
+      }
+    }
+    
+    // 眼睛图标
+    .password-toggle-icon {
+      position: absolute;
+      right: 1rem;
+      cursor: pointer;
+      color: #9ca3af;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+      &:hover {
+        color: #1e3f66;
+        transform: scale(1.1);
+      }
+      
+      &:active {
+        transform: scale(0.95);
+      }
+      
+      svg {
+        display: block;
+      }
+    }
+  }
+  
+  input {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    font-size: 1rem;
+    box-sizing: border-box;
+    transition: all 0.3s ease;
+    background: #f9fafb;
+    
+    &:focus {
+      outline: none;
+      border-color: #1e3f66;
+      background: white;
+      box-shadow: 0 0 0 4px rgba(30, 63, 102, 0.1);
+    }
+    
+    &::placeholder {
+      color: #9ca3af;
+    }
+    
+    &.ng-invalid.ng-touched {
+      border-color: #ef4444;
+      background: #fef2f2;
+      
+      &:focus {
+        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+      }
+    }
+  }
+  
+  .error-message {
+    display: block;
+    color: #ef4444;
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+    font-weight: 500;
+    animation: slideDown 0.3s ease-out;
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.login-button {
+  width: 100%;
+  padding: 1rem;
+  background: linear-gradient(135deg, #1e3f66 0%, #2a5688 50%, #4a6fa5 100%);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(30, 63, 102, 0.4);
+  letter-spacing: 0.5px;
+  
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(30, 63, 102, 0.5);
+  }
+  
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+  
+  &:disabled {
+    background: linear-gradient(135deg, #9ca3af 0%, #6b7280 100%);
+    cursor: not-allowed;
+    opacity: 0.7;
+    box-shadow: none;
+  }
+}
+
+.footer-text {
+  text-align: center;
+  margin-top: 2rem;
+  color: #9ca3af;
+  font-size: 0.875rem;
+  font-weight: 400;
+}

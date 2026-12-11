@@ -1,0 +1,47 @@
+<div class="prime-test-container">
+  <div class="header">
+    <h1>PrimeNG Theme Test</h1>
+    <p>Testing Aura theme with custom primary color (#1e3f66)</p>
+  </div>
+
+  <div class="test-section">
+    <p-card header="Button Components" styleClass="mb-4">
+      <div class="button-group">
+        <button pButton label="Primary Button" (click)="showMessage()"></button>
+        <button pButton label="Secondary Button" severity="secondary"></button>
+        <button pButton label="Success Button" severity="success"></button>
+        <button pButton label="Warn Button" severity="warn"></button>
+        <button pButton label="Danger Button" severity="danger"></button>
+        <button pButton label="Outlined Button" outlined="true"></button>
+        <button pButton label="Text Button" text="true"></button>
+        <button pButton label="Raised Button" raised="true"></button>
+        <button pButton label="Rounded Button" rounded="true"></button>
+      </div>
+    </p-card>
+
+    <p-card header="Input Components" styleClass="mb-4">
+      <div class="input-group">
+        <div class="input-item">
+          <label for="basic">Basic Input:</label>
+          <input pInputText id="basic" [(ngModel)]="inputValue" placeholder="Type something..." />
+        </div>
+        <div class="input-item">
+          <label for="disabled">Disabled Input:</label>
+          <input pInputText id="disabled" disabled="true" placeholder="Disabled" />
+        </div>
+      </div>
+      <div class="output">
+        <p>Input value: <strong>{{ inputValue }}</strong></p>
+      </div>
+    </p-card>
+
+    <p-card header="Card Variants" styleClass="mb-4">
+      <div class="card-variants">
+        <p-card>
+          <h3>Default Card</h3>
+          <p>This is a default card component.</p>
+        </p-card>
+      </div>
+    </p-card>
+  </div>
+</div>
